@@ -329,6 +329,44 @@ Set-Alias -Name ipa -Value Get-IpInfo
 # ==============================================================================
 # 7. SYSTEM MAINTENANCE & BOOTSTRAP
 # ==============================================================================
+function packages {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+    if (Get-Command scoop -ErrorAction SilentlyContinue) {
+        Write-Host "📦 Scoop Packages:" -ForegroundColor Cyan
+        scoop list 6>$null | Format-Table Name, Version, Source -AutoSize | Out-Host
+    }
+
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Write-Host "📦 WinGet Packages:" -ForegroundColor Cyan
+
+        $ignoreIds = '^(Microsoft\.(DotNet|VCRedist|VCLibs|UI\.Xaml|WindowsAppRuntime|AppInstaller|Edge|WebDeploy))'
+
+        if (Get-Module -ListAvailable -Name Microsoft.WinGet.Client) {
+            Get-WinGetPackage -Source winget |
+                Where-Object { $_.Id -notmatch $ignoreIds } |
+                Sort-Object Name |
+                Format-Table Name, InstalledVersion, Id -AutoSize |
+                Out-Host
+        }
+        else {
+            winget list --source winget |
+                Where-Object { $_ -notmatch 'Microsoft\.(DotNet|VCRedist|VCLibs|UI\.Xaml|WindowsAppRuntime|AppInstaller|Edge|WebDeploy)' } |
+                ForEach-Object {
+                    if ($_ -match '^(.+?)\s{2,}(\S+)\s{2,}(\S+)' -and $matches[1] -ne 'Name') {
+                        [PSCustomObject]@{
+                            Name    = $matches[1]
+                            Version = $matches[3]
+                            Id      = $matches[2]
+                        }
+                    }
+                } |
+                Format-Table Name, Version, Id -AutoSize |
+                Out-Host
+        }
+    }
+}
+
 function upgrade {
     if (Get-Command scoop -ErrorAction SilentlyContinue) {
         scoop update
@@ -340,6 +378,7 @@ function upgrade {
 
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         Write-Host "`n↻ Updating Winget..." -ForegroundColor Cyan
+        winget source update
         winget upgrade --all --silent --accept-package-agreements --accept-source-agreements
     }
 
