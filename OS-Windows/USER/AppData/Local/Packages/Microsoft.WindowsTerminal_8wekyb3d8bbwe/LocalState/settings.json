@@ -1,23 +1,20 @@
 {
     "$help": "https://aka.ms/terminal-documentation",
     "$schema": "https://aka.ms/terminal-profiles-schema",
-    "actions":
-    [
+    "actions": [
         {
             "command": "paste",
             "id": "User.paste"
         },
         {
-            "command":
-            {
+            "command": {
                 "action": "copy",
                 "singleLine": false
             },
             "id": "User.copy.644BA8F2"
         },
         {
-            "command":
-            {
+            "command": {
                 "action": "sendInput",
                 "input": "exit\r"
             },
@@ -28,8 +25,7 @@
             "id": "User.find"
         },
         {
-            "command":
-            {
+            "command": {
                 "action": "splitPane",
                 "split": "auto",
                 "splitMode": "duplicate"
@@ -37,8 +33,7 @@
             "id": "User.splitPane.A6751878"
         },
         {
-            "command":
-            {
+            "command": {
                 "action": "sendInput",
                 "input": "cls\r"
             },
@@ -50,8 +45,7 @@
     "copyFormatting": "none",
     "copyOnSelect": false,
     "defaultProfile": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
-    "keybindings":
-    [
+    "keybindings": [
         {
             "id": "User.sendInput.5BF89876",
             "keys": "ctrl+d"
@@ -77,23 +71,19 @@
             "keys": "alt+shift+d"
         }
     ],
-    "newTabMenu":
-    [
+    "newTabMenu": [
         {
             "type": "remainingProfiles"
         }
     ],
-    "profiles":
-    {
+    "profiles": {
         "defaults": {},
-        "list":
-        [
+        "list": [
             {
                 "colorScheme": "Deep Ocean Blue",
                 "commandline": "pwsh.exe -NoLogo",
                 "elevate": false,
-                "font":
-                {
+                "font": {
                     "face": "Consolas",
                     "size": 9,
                     "weight": "semi-light"
@@ -107,8 +97,7 @@
                 "colorScheme": "matrix",
                 "commandline": "cmd /k \"C:\\Users\\chand\\Documents\\CMD\\windows-terminal-shortcuts.cmd",
                 "elevate": false,
-                "font":
-                {
+                "font": {
                     "face": "Consolas",
                     "size": 10,
                     "weight": "semi-light"
@@ -136,8 +125,7 @@
             }
         ]
     },
-    "schemes":
-    [
+    "schemes": [
         {
             "background": "#010E21",
             "black": "#0A192F",

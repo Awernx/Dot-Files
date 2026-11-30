@@ -14,8 +14,9 @@
         "light": "Colored Zed Icons Theme Dark",
         "dark": "Colored Zed Icons Theme Dark",
     },
-    "ui_font_size": 12.0,
-    "buffer_font_size": 12.0,
+    "ui_font_size": 14.0,
+    "buffer_font_family": "JetBrainsMono Nerd Font",
+    "buffer_font_size": 12,
 
     // =========================================================================
     // 2. Editor & Formatting
@@ -119,6 +120,7 @@
     // 8. Platform Overrides
     // =========================================================================
     "windows": {
+        "ui_font_size": 12.0,
         "terminal": {
             "shell": {
                 "program": "pwsh.exe -NoLogo",
