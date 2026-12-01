@@ -36,6 +36,11 @@
     "file_types": {
         "Shell Script": ["env*"], // Treat ".env" and ".enrc" files as Shell Script for syntax highlighting
     },
+    "languages": {
+        "Nix": {
+            "language_servers": ["nixd", "!nil", "..."],
+        },
+    },
 
     // =========================================================================
     // 3. Tabs, Windows & Session

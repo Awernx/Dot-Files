@@ -102,7 +102,7 @@ ENV-Mjolnir.root.copy            := etc/sudoers.d/nix-path \
 
 # --- OS-Windows ---
 # Default mode is to copy files on Windows
-OS-Windows.user.junction          := AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState \
+OS-Windows.user.junction         := AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState \
 									 AppData/Roaming/doublecmd \
 									 Documents/PowerShell \
 									 Documents/CMD

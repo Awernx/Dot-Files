@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   xdg.enable = true;
@@ -9,15 +9,18 @@
   home.homeDirectory = "/home/chander";
   home.stateVersion = "26.05"; # Please read the comment before changing.
 
-  home.packages = [
-    pkgs.gnumake
-    pkgs.stow
-    pkgs.git
-    pkgs.vim
-    pkgs.eza
-    pkgs.bat
-    pkgs.lolcat
-    pkgs.htop
+  home.packages = with pkgs; [
+    gnumake
+    stow
+    git
+    vim
+    eza
+    bat
+    lolcat
+    htop
+    nerd-fonts.jetbrains-mono
+    nixfmt-rfc-style
+    nixd
   ];
 
   programs.home-manager.enable = true;
