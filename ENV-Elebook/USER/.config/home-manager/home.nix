@@ -5,46 +5,51 @@
   nix.assumeXdg = true;
   nixpkgs.config.allowUnfree = true;
 
-  home.username = "chander";
-  home.homeDirectory = "/home/chander";
-  home.stateVersion = "26.05"; # Please read the comment before changing.
+  home = {
+    username = "chander";
+    homeDirectory = "/home/chander";
+    stateVersion = "26.05"; # Please read the comment before changing.
 
-  home.packages = with pkgs; [
-    gnumake
-    stow
-    git
-    vim
-    eza
-    bat
-    lolcat
-    htop
-    nerd-fonts.jetbrains-mono
-    nixfmt-rfc-style
-    nixd
-  ];
-
-  programs.home-manager.enable = true;
-  programs.fish.enable = true;
-
-  programs.fzf = {
-    enable = true;
-    enableFishIntegration = true;
-    historyWidget.fish.command = "";
+    packages = with pkgs; [
+      gnumake
+      stow
+      git
+      vim
+      eza
+      bat
+      lolcat
+      htop
+      nerd-fonts.jetbrains-mono
+      nixfmt-rfc-style
+      nixd
+    ];
   };
 
-  programs.mcfly = {
-    enable = true;
-    enableFishIntegration = true;
+  programs = {
+    home-manager.enable = true;
+    fish.enable = true;
+
+    fzf = {
+      enable = true;
+      enableFishIntegration = true;
+      historyWidget.fish.command = "";
+    };
+
+    mcfly = {
+      enable = true;
+      enableFishIntegration = true;
+    };
+
+    direnv = {
+      enable = true;
+      enableFishIntegration = true;
+      nix-direnv.enable = true;
+    };
+
+    zoxide = {
+      enable = true;
+      enableFishIntegration = true;
+    };
   };
 
-  programs.direnv = {
-    enable = true;
-    enableFishIntegration = true;
-    nix-direnv.enable = true;
-  };
-
-  programs.zoxide = {
-    enable = true;
-    enableFishIntegration = true;
-  };
 }
