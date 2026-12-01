@@ -7,17 +7,15 @@
 # Don't load this script for non-interactive shells
 status is-interactive; or exit 0
 
-# #########################################################################################
-# All Unix related fzf shortcuts start with Alt + U, followed by the relevant character
-# Shortcut keys - Alt + U, ..........
-# #########################################################################################
-
 # -----------------------------------------------------------------------------------------
 # List systemd processes
 # Shows 'Enabled' status, and service status as previews
-# Shortcut key - Alt + U followed by Alt + Y
+# Shortcut key - Alt + Y
 # -----------------------------------------------------------------------------------------
-bind alt-u,alt-y sysdf
+if type -q systemctl
+    bind alt-y sysdf
+end
+
 function sysdf --description 'Systemd services browser'
     if not type -q systemctl
         exit_with_error "systemd listing not supported on this OS"
@@ -39,24 +37,6 @@ function sysdf --description 'Systemd services browser'
         clear
         journalctl --follow -u $service
     end
-
-    exit_with_repaint
-end
-
-# -----------------------------------------------------------------------------------------
-# List attached block devices
-# Shows 'Enebled' status, and service status as previews
-# Shortcut key - Alt + U followed by Alt + D
-# -----------------------------------------------------------------------------------------
-bind alt-u,alt-d disksf
-function disksf --description 'Block devices browser'
-    if not type -q lsblk
-        exit_with_error "Disk listing not supported on this OS"
-        return 1
-    end
-
-    disks | fzf $fzf_window_options --ansi --header-lines=1 --preview-window=right:60%:wrap \
-        --preview 'lsblk -e 7 -o "NAME,SIZE,FSTYPE,MOUNTPOINT,FSUSE%" /dev/{1}'
 
     exit_with_repaint
 end

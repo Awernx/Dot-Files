@@ -26,6 +26,7 @@ abbr ...   'cd ../..'
 abbr ping  'ping -c 5'
 abbr grep  'grep --color=auto'
 abbr wget  'wget -c '
+abbr uc    'git reset --soft HEAD~1'
 
 if type -q eza
     set --local LS_COMMAND eza -almM --classify=always --color-scale=size --group-directories-first --sort=name --time-style=long-iso
