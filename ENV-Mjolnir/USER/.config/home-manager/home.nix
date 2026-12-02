@@ -4,6 +4,7 @@
   xdg.enable = true;
   nix.assumeXdg = true;
   nixpkgs.config.allowUnfree = true;
+  news.display = "silent";
 
   home = {
     username = "chander";

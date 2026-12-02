@@ -4,6 +4,7 @@
   xdg.enable = true;
   nix.assumeXdg = true;
   nixpkgs.config.allowUnfree = true;
+  news.display = "silent";
 
   home = {
     username = "chander";
@@ -20,7 +21,7 @@
       lolcat
       htop
       nerd-fonts.jetbrains-mono
-      nixfmt-rfc-style
+      nixfmt
       nixd
     ];
   };

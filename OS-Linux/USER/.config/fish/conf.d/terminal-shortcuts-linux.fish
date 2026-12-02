@@ -39,7 +39,6 @@ abbr shutdown 'sudo /sbin/shutdown -h now'
 abbr reboot   'sudo /sbin/reboot'
 abbr install  'apt update && apt --yes install'
 abbr purge    'apt --yes purge'
-abbr sw       'home-manager switch'
 
 ##  Aliases ---------------------------
 alias apt       'sudo apt'
@@ -53,6 +52,24 @@ function clk --description "Live high-precision clock inline"
     end
 end
 
+function sw --description "Run nix home-manager switch silently"
+    set -l config_dir (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/nix
+    set -l config_file "$config_dir/nix.conf"
+
+    if not test -d "$config_dir"
+        mkdir -p "$config_dir"
+    end
+
+    if not test -f "$config_file"
+        printf '%s\n' "warn-dirty = false" > "$config_file"
+    else if not grep -Eq '^[[:space:]]*warn-dirty[[:space:]]*=[[:space:]]*false([[:space:]]*#.*)?$' "$config_file"
+        printf '\n%s\n' "warn-dirty = false" >> "$config_file"
+    end
+
+    home-manager switch $argv >/dev/null
+end
+
+
 function upgrade --description "Upgrade installed package managers"
     if command -sq apt-get
         printf '\nUpgrading APT packages\n'
@@ -65,8 +82,8 @@ function upgrade --description "Upgrade installed package managers"
 
         if test -f "$hm_dir/flake.nix"
             printf '\nUpgrading Home Manager\n'
-            nix flake update --flake "path:$hm_dir"
-            home-manager switch --flake "$hm_dir"; or return
+            nix flake update --flake "path:$hm_dir"; or return
+            sw --flake "$hm_dir"; or return
         else
             printf '\nSkipping Home Manager: no flake.nix in %s\n' "$hm_dir"
         end
