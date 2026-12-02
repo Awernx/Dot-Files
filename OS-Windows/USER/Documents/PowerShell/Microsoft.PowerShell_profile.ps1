@@ -201,7 +201,7 @@ function lt {
 
         # Sort directories first, then files alphabetically
         $items = @(Get-ChildItem -LiteralPath $CurrentPath -Force -ErrorAction SilentlyContinue |
-            Sort-Object @{ Expression = { -not $_.PSIsContainer } }, Name)
+                Sort-Object @{ Expression = { -not $_.PSIsContainer } }, Name)
 
         for ($i = 0; $i -lt $items.Count; $i++) {
             $item      = $items[$i]
@@ -298,14 +298,13 @@ function Get-IpInfo {
     }
 
     # Print internal network info immediately before waiting on external HTTP request
-    Write-Host (@(
+    Write-Host -Separator "`n" @(
         "`n🏠 Internal:"
         "  $($c.Dim)       IP:$($c.Reset) $ipAddress"
         "  $($c.Dim)  Adapter:$($c.Reset) $adapterName [$adapterType]"
         "  $($c.Dim)      MAC:$($c.Reset) $macAddress"
         "  $($c.Dim)  Gateway:$($c.Reset) $routerIp"
-    ) -join "`n")
-    [Console]::Out.Flush()
+    )
 
     # Fetch public IP info via curl.exe
     $pubIp = $city = $region = $country = 'N/A'
@@ -318,11 +317,11 @@ function Get-IpInfo {
         if ($data.country) { $country = $data.country }
     }
 
-    Write-Host (@(
+    Write-Host -Separator "`n" @(
         "`n  🌐 Public:"
         " $($c.Dim)        IP:$($c.Reset) $pubIp"
         " $($c.Dim)  Location:$($c.Reset) $city, $region, $country`n"
-    ) -join "`n")
+    )
 }
 Set-Alias -Name ipa -Value Get-IpInfo
 
@@ -351,8 +350,7 @@ function ssh {
 
     try {
         & ssh.exe @args
-    }
-    finally {
+    } finally {
         # Reset tab color and restore the original tab title
         Write-Host -NoNewline "`e[2;15;264,|"
         $Host.UI.RawUI.WindowTitle = $originalTitle
@@ -381,8 +379,7 @@ function packages {
                 Sort-Object Name |
                 Format-Table Name, InstalledVersion, Id -AutoSize |
                 Out-Host
-        }
-        else {
+        } else {
             winget list --source winget |
                 Where-Object { $_ -notmatch 'Microsoft\.(DotNet|VCRedist|VCLibs|UI\.Xaml|WindowsAppRuntime|AppInstaller|Edge|WebDeploy)' } |
                 ForEach-Object {
