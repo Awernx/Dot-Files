@@ -158,10 +158,10 @@
   </Toolbars>
   <MainWindow>
     <Position Save="False">
-      <Left>1112</Left>
-      <Top>188</Top>
-      <Width>1414</Width>
-      <Height>766</Height>
+      <Left>344</Left>
+      <Top>45</Top>
+      <Width>1812</Width>
+      <Height>902</Height>
       <PixelsPerInch>96</PixelsPerInch>
       <Maximized>False</Maximized>
       <Splitter>46.8235294117647</Splitter>
@@ -479,7 +479,7 @@
     <AutoCopyBackward>True</AutoCopyBackward>
   </FileOperations>
   <Tabs>
-    <Options>49937</Options>
+    <Options>17152</Options>
     <CharacterLimit>32</CharacterLimit>
     <Position>0</Position>
     <ActionOnDoubleClick>2</ActionOnDoubleClick>
@@ -489,7 +489,7 @@
     <Options>1023</Options>
   </Log>
   <Configuration Save="True" SortOrder="1" TreeType="0">
-    <FolderTabs Save="True"/>
+    <FolderTabs Save="False"/>
   </Configuration>
   <History MaxStringItems="50">
     <SearchReplaceHistory Save="True"/>
@@ -698,7 +698,7 @@
     <DfltRightGoTo>1</DfltRightGoTo>
     <DfltKeep>5</DfltKeep>
     <DfltSaveDirHistory>False</DfltSaveDirHistory>
-    <FavTabsLastUniqueID>{0139F2F8-2186-40BB-AA82-41A305BE7DEC}</FavTabsLastUniqueID>
+    <FavTabsLastUniqueID>{1962FA66-CB19-4370-A17F-074022B6A741}</FavTabsLastUniqueID>
   </FavoriteTabsOptions>
   <Lua>
     <PathToLibrary>lua5.1.dll</PathToLibrary>
