@@ -7,10 +7,12 @@ SETLOCAL
 
 REM Command Shortcuts
 REM -----------------
-DOSKEY L=DIR/A/P
-DOSKEY LD=DIR/AD/P
-
 DOSKEY ..=CD..
 DOSKEY ...=CD..\..
 DOSKEY ~=CD /D "%USERPROFILE%"
 DOSKEY /=CD \
+
+DOSKEY L=DIR/A/P
+DOSKEY LD=DIR/AD/P
+
+DOSKEY clear=cls

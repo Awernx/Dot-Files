@@ -326,6 +326,39 @@ function Get-IpInfo {
 }
 Set-Alias -Name ipa -Value Get-IpInfo
 
+# Change tab color and title for SSH
+function ssh {
+    # Save the current tab title before connecting
+    $originalTitle = $Host.UI.RawUI.WindowTitle
+
+    # Extract the server name from the ssh arguments (ignores flags like -i, -p, -L, etc.)
+    $target = "Remote"
+    $skipNext = $false
+    foreach ($arg in $args) {
+        if ($skipNext) { $skipNext = $false; continue }
+        # Flags that take a separate parameter value
+        if ($arg -match '^-[bcDEeFIiJLlmOopQRSWw]$') { $skipNext = $true; continue }
+        # Skip standalone flags (e.g., -v, -N, -T, -A)
+        if ($arg.StartsWith('-')) { continue }
+        # Strip user@ prefix if present (e.g., chander@mjolnir -> mjolnir)
+        $target = ($arg -split '@')[-1]
+        break
+    }
+
+    # Set vivid yellow tab color and update tab title
+    Write-Host -NoNewline "`e]4;250;rgb:FC/E1/00`a`e[2;15;250,|"
+    $Host.UI.RawUI.WindowTitle = "SSH: $target"
+
+    try {
+        & ssh.exe @args
+    }
+    finally {
+        # Reset tab color and restore the original tab title
+        Write-Host -NoNewline "`e[2;15;264,|"
+        $Host.UI.RawUI.WindowTitle = $originalTitle
+    }
+}
+
 # ==============================================================================
 # 7. SYSTEM MAINTENANCE & BOOTSTRAP
 # ==============================================================================
