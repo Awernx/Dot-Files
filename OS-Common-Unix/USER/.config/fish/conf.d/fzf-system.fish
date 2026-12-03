@@ -13,20 +13,67 @@ status is-interactive; or exit 0
 # -----------------------------------------------------------------------------------------
 bind alt-k kf
 function kf --description 'Pick a process to kill (supports kill args like -9)'
+    set --local me (whoami)
+
     set --local selection (
-        ps axww -o user,pid,command | \
-        awk '{printf "%s|%s|", $1, $2; $1=$2=""; sub(/^  */, ""); print}' | \
-        column -t -s '|' | \
-        fzf $fzf_common_options --exact --header-lines=1 --prompt='Select process to kill ➤ '
+        ps axww -o user,pid,command |
+        awk -v me="$me" '
+            NR == 1 {
+                printf "%s|%s|%s\n", $1, $2, $3
+                next
+            }
+            {
+                c_reset = sprintf("%c[0m", 27)
+                c_user  = ($1 == me) ? sprintf("%c[36m", 27) : (($1 == "root") ? sprintf("%c[31m", 27) : sprintf("%c[33m", 27))
+                c_pid   = sprintf("%c[1;32m", 27)
+
+                user = $1; pid = $2
+                $1 = $2 = ""
+                sub(/^[ \t]+/, "")
+
+                printf "%s%s%s|%s%s%s|%s\n", c_user, user, c_reset, c_pid, pid, c_reset, $0
+            }
+        ' |
+        column -t -s '|' |
+        fzf $fzf_common_options \
+            --ansi --exact --header-lines=1 \
+            --prompt='Select process to kill ➤ ' \
+            --preview-window='right:45%:wrap' \
+            --preview 'ps ww -p {2} -o pid=,ppid=,user=,%cpu=,%mem=,etime=,lstart=,args= | awk '\''
+                {
+                    pid=$1; ppid=$2; user=$3; cpu=$4; mem=$5; etime=$6
+                    started=$7 " " $8 " " $9 " " $10 " " $11
+                    $1=$2=$3=$4=$5=$6=$7=$8=$9=$10=$11=""
+                    sub(/^[ \t]+/, "")
+                    printf "\033[1;36mPROCESS DETAILS\033[0m\n\n"
+                    printf "\033[1;33mPID:\033[0m      %s (PPID: %s)\n", pid, ppid
+                    printf "\033[1;33mUser:\033[0m     %s\n", user
+                    printf "\033[1;33mCPU:\033[0m      %s%%\n", cpu
+                    printf "\033[1;33mMemory:\033[0m   %s%%\n", mem
+                    printf "\033[1;33mElapsed:\033[0m  %s\n", etime
+                    printf "\033[1;33mStarted:\033[0m  %s\n\n", started
+                    printf "\033[1;33mCommand:\033[0m\n%s\n", $0
+                }
+            '\'''
+
     )
 
     if test -n "$selection"
-        set pid (string split -n ' ' $selection)[2]
-        command kill $argv $pid
+        set --local clean_line (string replace -ra '\e\[[0-9;]*[a-zA-Z]|\r' '' -- $selection)
+        set --local parts (string split -n ' ' -- $clean_line)
+        set --local owner $parts[1]
+        set --local pid $parts[2]
+
+        if test "$owner" != "$me"
+            sudo kill $argv $pid
+        else
+            command kill $argv $pid
+        end
     end
 
     exit_with_repaint
 end
+
 
 # -----------------------------------------------------------------------------------------
 # List SSH hosts along with HOSTNAME, PORT, USER and IDENTITY
@@ -98,7 +145,7 @@ function sshf --description 'SSH hosts fzf-picker'
             END { flush() }
         ' ~/.ssh/config |
         column -t |
-        fzf $fzf_window_options --header-lines=1 --prompt='Pick a SSH host ➤ '
+        fzf $fzf_window_options --header-lines=1 --prompt='SSH ➤ '
     )
 
     if test -n "$selection"
