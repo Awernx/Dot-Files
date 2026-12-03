@@ -53,7 +53,7 @@ ActivateOrLaunch(windowName, executableLocation)
 
 ; Use Double Commander if installed in Program Files, otherwise default to Windows Explorer
 dcExe := A_ProgramFiles "\Double Commander\doublecmd.exe"
-FolderOpener := FileExist(dcExe) ? '"' dcExe '" --no-splash -C -T' : "explorer.exe"
+FolderOpener := FileExist(dcExe) ? '"' dcExe '" --no-splash -C ' : "explorer.exe"
 
 OpenFolder(folderName)
 {

@@ -6,11 +6,11 @@
     <HotDir Name="Startup" Path="C:\Users\chand\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"/>
     <HotDir Name="Windows Start Menu" Path="C:\Users\chand\AppData\Roaming\Microsoft\Windows\Start Menu\Programs"/>
     <HotDir Name="-" Path=""/>
-    <HotDir Name="Workspace" Path="C:\Users\chand\Workspace\"/>
+    <HotDir Name="Workspace" Path="C:\Users\chand\Workspace"/>
     <HotDir Name="AppData Local" Path="C:\Users\chand\AppData\Local"/>
     <HotDir Name="AppData Roaming" Path="C:\Users\chand\AppData\Roaming"/>
     <HotDir Name="-" Path=""/>
-    <HotDir Name="MEGA" Path="C:\Users\chand\Documents\MEGA\"/>
+    <HotDir Name="MEGA" Path="C:\Users\chand\Documents\MEGA"/>
     <HotDir Name="BK1 - E:" Path="E:\"/>
   </DirectoryHotList>
 </doublecmd>
