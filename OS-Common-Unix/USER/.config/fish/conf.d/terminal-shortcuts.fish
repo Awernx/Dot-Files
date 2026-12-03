@@ -65,19 +65,11 @@ if type -q bat
     abbr --add --position anywhere -- --help '--help | bat -plhelp'
 end
 
-type -q zoxide; and alias cd z
+if type -q zoxide
+    alias cd z
 
-if type -q yazi
-    function y
-        set tmp (mktemp -t "yazi-cwd.XXXXXX")
-        yazi $argv --cwd-file="$tmp"
-        if read -z cwd < "$tmp"; and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
-            cd -- "$cwd"
-        end
-        rm -f -- "$tmp"
-        # Restore cursor to I-beam
-        printf '\e[5 q'
-    end
+    # Bind Ctrl + G to Zoxide Interactive
+    type -q zoxide; and bind \cg 'zi; commandline -f repaint'
 end
 
 ############################################################################

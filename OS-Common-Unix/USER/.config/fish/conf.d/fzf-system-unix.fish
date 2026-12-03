@@ -53,7 +53,7 @@ function sysdf --description 'Systemd services browser'
     '
 
     set --local status_preview '
-        if [ "{1}" = "user" ]; then
+        if [ {1} = user ]; then
             SYSTEMD_COLORS=1 systemctl --user status {2} --lines=15 --no-pager
         else
             SYSTEMD_COLORS=1 systemctl status {2} --lines=15 --no-pager

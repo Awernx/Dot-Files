@@ -74,15 +74,28 @@ function kf --description 'Pick a process to kill (supports kill args like -9)'
     exit_with_repaint
 end
 
-
 # -----------------------------------------------------------------------------------------
 # List SSH hosts along with HOSTNAME, PORT, USER and IDENTITY
 # Shortcut key - Alt + H
 # -----------------------------------------------------------------------------------------
 bind alt-h sshf
 function sshf --description 'SSH hosts fzf-picker'
+    set --local ssh_config "$HOME/.ssh/config"
+    if not test -f "$ssh_config"
+        exit_with_error "No SSH config found at $ssh_config"
+        return 1
+    end
+
+    set --local config_files "$ssh_config"
+    for inc in (awk '/^[[:space:]]*Include[[:space:]]+/ {for (i=2; i<=NF; i++) print $i}' "$ssh_config")
+        set --local expanded (string replace -r '^~' "$HOME" -- "$inc")
+        for f in $expanded
+            test -f "$f"; and set --append config_files "$f"
+        end
+    end
+
     set --local selection (
-        awk '
+        awk -v home="$HOME" '
             function clean(s) {
                 gsub(/\r/, "", s)
                 sub(/^[ \t]+/, "", s)
@@ -94,64 +107,156 @@ function sshf --description 'SSH hosts fzf-picker'
                 return (s !~ /[\*\?]/) && (s !~ /^!/) && (s ~ /^[A-Za-z0-9._-]+$/)
             }
 
-            function emit_row(h, cmd, line, hn, u, p, k, f) {
-                hn=""; u=""; k=""
+            function collect_host(h, cmd, line, hn, u, p, k, f) {
+                if (tolower(h) ~ /^github/) return
+                if (!ok_host(h)) return
+                if (h in seen) return
+                seen[h] = 1
 
+                hn = ""; u = ""; p = "22"; k = ""
                 cmd = "ssh -G " h " 2>/dev/null"
-
                 while ((cmd | getline line) > 0) {
                     split(line, f, /[ \t]+/)
-
-                    if (f[1] == "hostname")      hn = f[2]
-                    else if (f[1] == "user")     u  = f[2]
-                    else if (f[1] == "identityfile") {
-                        # Only assign if k is empty, effectively keeping the first entry
-                        if (k == "") k = f[2]
-                    }
+                    if (f[1] == "hostname")          hn = f[2]
+                    else if (f[1] == "user")         u  = f[2]
+                    else if (f[1] == "port")         p  = f[2]
+                    else if (f[1] == "identityfile" && k == "") k = f[2]
                 }
-
                 close(cmd)
 
-                if (p == "") p = "22"
+                if (p != "" && p != "22") hn = hn ":" p
 
-                printf "%s\t%s\t%s\t%s\n", h, hn, u, k
-            }
-
-            function flush(i, h) {
-                if (n == 0) return
-                for (i = 1; i <= n; i++) {
-                    h = clean(hosts[i])
-                    if (tolower(h) ~ /^github/) continue
-                    if (!ok_host(h)) continue
-                    if (!(h in seen)) {
-                    seen[h]=1
-                    emit_row(h)
-                    }
+                if (home != "" && index(k, home) == 1) {
+                    k = "~" substr(k, length(home) + 1)
                 }
+
+                row_count++
+                col_h[row_count]  = h
+                col_hn[row_count] = hn
+                col_u[row_count]  = u
+                col_k[row_count]  = k
+
+                if (length(h)  > w_h)  w_h  = length(h)
+                if (length(hn) > w_hn) w_hn = length(hn)
+                if (length(u)  > w_u)  w_u  = length(u)
             }
 
             BEGIN {
-                n=0
-                print "HOST\tHOSTNAME\tUSER\tIDENTITY_FILE"
+                w_h  = length("HOST")
+                w_hn = length("HOSTNAME")
+                w_u  = length("USER")
+                row_count = 0
             }
 
-            /^[[:space:]]*Host[[:space:]]+/ && $1=="Host" {
-                flush()
-                n=0
-                for (i=2; i<=NF; i++) hosts[++n] = $i
-                next
+            /^[[:space:]]*Host[[:space:]]+/ && $1 == "Host" {
+                for (i = 2; i <= NF; i++) {
+                    collect_host(clean($i))
+                }
             }
 
-            END { flush() }
-        ' ~/.ssh/config |
-        column -t |
-        fzf $fzf_window_options --header-lines=1 --prompt='SSH ➤ '
+            END {
+                if (row_count == 0) exit
+
+                c_reset = sprintf("%c[0m", 27)
+                c_host  = sprintf("%c[1;32m", 27)
+                c_dim   = sprintf("%c[90m", 27)
+                sep     = " " c_dim "│" c_reset " "
+
+                printf "%-*s%s%-*s%s%-*s%s%s\n",
+                    w_h, "HOST", sep,
+                    w_hn, "HOSTNAME", sep,
+                    w_u, "USER", sep,
+                    "IDENTITY_FILE"
+
+                for (i = 1; i <= row_count; i++) {
+                    printf "%s%-*s%s%s%-*s%s%-*s%s%s\n",
+                        c_host, w_h, col_h[i], c_reset, sep,
+                        w_hn, col_hn[i], sep,
+                        w_u, col_u[i], sep,
+                        col_k[i]
+                }
+            }
+        ' $config_files |
+        fzf $fzf_window_options \
+            --ansi --exact --header-lines=1 \
+            --prompt='SSH ➤ '
     )
 
     if test -n "$selection"
-        set --local host (string split -m 1 ' ' -- $selection)[1]
-        command ssh $host
+        set --local clean_line (string replace -ra '\e\[[0-9;]*[a-zA-Z]' '' -- "$selection")
+        set --local host (string split -m 1 ' ' -- "$clean_line")[1]
+        printf "\n"
+        command ssh "$host"
+    end
+end
+
+# -----------------------------------------------------------------------------------------
+# List ENV and fish shell variables
+# Shortcut key - Alt + E
+# -----------------------------------------------------------------------------------------
+bind alt-e 'commandline -r "fenv"; commandline -f execute'
+function fenv
+    set --local rows (printf "%-6s  %-32s  %s" "SCOPE" "VARIABLE" "VALUE")
+
+    set --local c_reset (set_color normal)
+    set --local c_exp (set_color -o green)
+    set --local c_other (set_color yellow)
+
+    for name in (set -n)
+        test "$name" = "history"; and continue
+
+        set --local scope ""
+        set -qx "$name"; and set scope "$scope"x
+        set -qU "$name"; and set scope "$scope"U
+        set -qg "$name"; and set scope "$scope"g
+        set -ql "$name"; and set scope "$scope"l
+        test -z "$scope"; and set scope "-"
+
+        set --local padded_scope (printf "%-6s" "$scope")
+        if string match -q '*x*' -- "$scope"
+            set padded_scope "$c_exp$padded_scope$c_reset"
+        else
+            set padded_scope "$c_other$padded_scope$c_reset"
+        end
+
+        set --local val (string join " " -- $$name | string replace -ra '[\r\n|]' ' ' | string sub -l 100)
+        set --append rows (printf "%s  %-32s  %s" "$padded_scope" "$name" "$val")
     end
 
-    exit_with_repaint
+    set --local fzf_opts (string split -n ' ' -- $fzf_common_options)
+
+    set --local selection (
+        printf "%s\n" $rows |
+        fzf $fzf_opts \
+            --ansi --exact --header-lines=1 \
+            --no-preview \
+            --bind 'enter:accept' \
+            --expect='ctrl-n,ctrl-e' \
+            --footer='Enter: value │ Ctrl-N: name │ Ctrl-E: NAME=VALUE'\n'Scope legend: e[x]ported  [U]niversal  [g]lobal  [l]ocal' \
+            --prompt='ENV/Fish variable ➤ '
+    )
+
+    if test (count $selection) -ge 1; and test -n "$selection[-1]"
+        set --local key ""
+        if test (count $selection) -ge 2
+            set key $selection[1]
+        end
+
+        set --local clean_line (string replace -ra '\e\[[0-9;]*[a-zA-Z]|\r' '' -- $selection[-1])
+        set --local parts (string split -n ' ' -- $clean_line)
+        set --local var_name $parts[2]
+        set --local var_val (string join " " -- $$var_name)
+
+        set --local copy_text ""
+        switch "$key"
+            case ctrl-n
+                set copy_text "$var_name"
+            case ctrl-e
+                set copy_text "$var_name=$var_val"
+            case '*'
+                set copy_text "$var_val"
+        end
+
+        printf "\r\033[K\n%s\n" "$copy_text"
+    end
 end
