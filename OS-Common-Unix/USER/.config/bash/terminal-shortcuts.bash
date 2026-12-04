@@ -98,6 +98,20 @@ this() {
 }
 
 terminal_colors() {
+    [[ -n "${LIGHT_PROMPT+x}" ]] && return
+
+    if [[ -n "${HOST_BANNER+x}" ]]; then
+        if command -v lolcat >/dev/null 2>&1; then
+            printf '%s\n' "$HOST_BANNER" | lolcat
+        else
+            printf '%s\n' "$HOST_BANNER"
+        fi
+    else
+        default_terminal_colors
+    fi
+}
+
+default_terminal_colors() {
     # Author: GekkoP
     cat << EOF
 
@@ -154,7 +168,7 @@ set_prompt() {
     local prompt="\n"
 
     if is_ssh_session; then
-        prompt+="${bold}${purplebg}${whiteb}SSH${reset}${purplef}${reset} "
+        prompt+="${bold}${purpleb}${HOSTNAME} ▸ ${reset}"
     fi
 
     prompt+="${bold}${purpleb}${SHLVL}${reset}┊${yellowb}${STATUS_INDICATOR} "

@@ -106,7 +106,7 @@ function fish_prompt
 
     printf "\n"
 
-    set -q SSH_CLIENT SSH_TTY; and echo -ns (set_color -b brmagenta black) "$OS_ICON $HOST_SHORT_NAME " (set_color --bold -b magenta brwhite) " SSH " (set_color normal) (set_color magenta)  (set_color normal) ' '
+    set -q SSH_CONNECTION; and echo -ns (set_color --bold brmagenta) "$HOST_SHORT_NAME ▸ " (set_color normal)
 
     echo -ns (set_color --bold brmagenta) $SHLVL (set_color normal)  ┊ (set_color --bold bryellow) $FISH_INDICATOR ' ' (set_color normal)
     echo -ns (set_color $fish_color_cwd) (pwd)
