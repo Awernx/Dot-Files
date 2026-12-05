@@ -144,8 +144,6 @@ function fish_title
 end
 
 function fish_greeting
-    # Skip if running under SSH session
-    set -q SSH_CLIENT SSH_TTY; and return
     terminal_colors
 end
 

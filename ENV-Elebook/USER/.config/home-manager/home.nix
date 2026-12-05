@@ -22,7 +22,6 @@
       lolcat
       htop
       nerd-fonts.jetbrains-mono
-      nixfmt
       nixd
     ];
   };

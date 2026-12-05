@@ -45,8 +45,8 @@
     // =========================================================================
     // 3. Tabs, Windows & Session
     // =========================================================================
-    "restore_on_startup": "launchpad",
-    "default_open_behavior": "new_window",
+    "restore_on_startup": "launchpad", //What appears when you launch Zed without specifying a file or folder
+    "default_open_behavior": "new_window", //How projects and files open when triggered from the UI
     "cli_default_open_behavior": "new_window",
     "session": {
         "trust_all_worktrees": true,

@@ -13,4 +13,4 @@ choice=$(
 
 [ -z "$choice" ] && exit 0
 
-nohup flatpak run dev.zed.Zed "$WORKSPACE/$choice" >/dev/null 2>&1 &
+nohup flatpak run dev.zed.Zed --classic "$WORKSPACE/$choice" >/dev/null 2>&1 &

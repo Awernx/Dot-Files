@@ -187,15 +187,18 @@ function sshf --description 'SSH hosts fzf-picker'
         set --local host (string split -m 1 ' ' -- "$clean_line")[1]
         printf "\n"
         command ssh "$host"
+        stty sane 2>/dev/null
     end
+
+    exit_with_repaint
 end
 
 # -----------------------------------------------------------------------------------------
 # List ENV and fish shell variables
 # Shortcut key - Alt + E
 # -----------------------------------------------------------------------------------------
-bind alt-e 'commandline -r "fenv"; commandline -f execute'
-function fenv
+bind alt-e fenv
+function fenv --description 'Browse and copy ENV and Fish variables & their values'
     set --local rows (printf "%-6s  %-32s  %s" "SCOPE" "VARIABLE" "VALUE")
 
     set --local c_reset (set_color normal)
@@ -257,6 +260,7 @@ function fenv
                 set copy_text "$var_val"
         end
 
-        printf "\r\033[K\n%s\n" "$copy_text"
+        printf "\r\033[K%s" "$copy_text"
+        commandline -f execute
     end
 end
