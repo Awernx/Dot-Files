@@ -1129,6 +1129,19 @@
 				<key>Red Component</key>
 				<real>0.7928692102432251</real>
 			</dict>
+			<key>Match Background Color</key>
+			<dict>
+				<key>Alpha Component</key>
+				<real>1</real>
+				<key>Blue Component</key>
+				<real>0.32116127014160156</real>
+				<key>Color Space</key>
+				<string>P3</string>
+				<key>Green Component</key>
+				<real>0.98600882291793823</real>
+				<key>Red Component</key>
+				<real>0.99697142839431763</real>
+			</dict>
 			<key>Minimum Contrast</key>
 			<real>0.070000000000000007</real>
 			<key>Mouse Reporting</key>
@@ -1140,7 +1153,7 @@
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Normal Font</key>
-			<string>JetBrainsMonoNFM-Regular 14</string>
+			<string>JetBrainsMonoNLNFM-Regular 13</string>
 			<key>Only The Default BG Color Uses Transparency</key>
 			<false/>
 			<key>Open Toolbelt</key>
@@ -1341,7 +1354,7 @@
 			<key>Title Components</key>
 			<integer>544</integer>
 			<key>Transparency</key>
-			<real>0.04852061170212766</real>
+			<real>0.038223985602094238</real>
 			<key>Triggers</key>
 			<array/>
 			<key>Triggers Use Interpolated Strings</key>

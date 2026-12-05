@@ -389,7 +389,7 @@ local githubRepoLauncher = function(choice)
     if not choice then return end
 
     local cmd = string.format("git -C %q remote get-url origin 2>/dev/null", choice.subText)
-    local output, status = hs.execute(cmd, true)
+    local output, status = hs.execute(cmd)
 
     local remoteUrl
     if status and output and output ~= "" then

@@ -12,6 +12,9 @@ if [[ -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
+# Stop here if not interactive OR if stdout is not a real terminal (e.g., Hammerspoon/Zed)
+[[ ! -o interactive || ! -t 1 ]] && return
+
 # Load all available .zsh scripts from config folder
 for file in "$XDG_CONFIG_HOME"/zsh/*.zsh(N); do
     source "$file"
