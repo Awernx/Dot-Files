@@ -372,7 +372,7 @@ end
 
 local vsWorkspaceLauncher = function(choice)
     if not choice then return end
-    hs.execute('open -a Zed ' .. choice.subText)
+    hs.execute('/Applications/Zed.app/Contents/MacOS/cli --classic ' .. choice.subText)
 end
 
 local vscodeImage = hs.image.imageFromURL(

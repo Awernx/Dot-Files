@@ -126,6 +126,20 @@
     // =========================================================================
     // 8. Platform Overrides
     // =========================================================================
+    "macos": {
+        "lsp": {
+            "nixd": {
+                "binary": {
+                    "path": "~/.nix-profile/bin/nixd",
+                },
+            },
+        },
+        "terminal": {
+            "shell": {
+                "program": "/opt/homebrew/bin/fish",
+            },
+        },
+    },
     "windows": {
         "terminal": {
             "shell": {
