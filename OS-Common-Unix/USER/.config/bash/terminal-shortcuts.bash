@@ -4,6 +4,9 @@
 # -----------------------------------------
 # Chander's BASH shell shortcuts for Linux
 
+# Exit early here if stdout is not a real terminal (skips tput, aliases, bind, and banners)
+[[ -t 1 && -z "$BASH_EXECUTION_STRING" ]] || return
+
 # Color Controls        # Foreground Colors          # Bright Foreground Colors    # Background Colors
 reset=$(tput sgr0)      blackf=$(tput setaf 0)       blackb=$(tput setaf 8)        redbg=$(tput setab 9)
 bold=$(tput bold)       redf=$(tput setaf 1)         redb=$(tput setaf 9)          purplebg=$(tput setab 5)
@@ -184,6 +187,30 @@ set_prompt() {
     PS1="$prompt"
 }
 
+# Track initial HOST_BANNER state at startup ("<unset>" distinguishes unset from empty "")
+_LAST_HOST_BANNER="${HOST_BANNER-<unset>}"
+
+# Print banner immediately if it has changed
+_check_host_banner_change() {
+    local current_banner="${HOST_BANNER-<unset>}"
+
+    if [[ "$current_banner" != "$_LAST_HOST_BANNER" ]]; then
+        _LAST_HOST_BANNER="$current_banner"
+        if [[ -t 1 && -z "$BASH_EXECUTION_STRING" ]]; then
+            terminal_colors
+        fi
+    fi
+}
+
 ##  Startup actions
 terminal_colors
-PROMPT_COMMAND=set_prompt
+
+# Prepend set_prompt instead of overwriting PROMPT_COMMAND so hooks registered
+# by tools like direnv (_direnv_hook) and zoxide are preserved.
+# Must run first so set_prompt captures the exit code ($?) of your last command
+# before other hooks reset $? to 0.
+if [[ -z "$PROMPT_COMMAND" ]]; then
+    PROMPT_COMMAND="set_prompt;_check_host_banner_change"
+elif [[ "$PROMPT_COMMAND" != *"set_prompt"* ]]; then
+    PROMPT_COMMAND="set_prompt;${PROMPT_COMMAND};_check_host_banner_change"
+fi

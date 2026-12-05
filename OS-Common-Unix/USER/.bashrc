@@ -1,9 +1,14 @@
 # If BASH is not running interactively, return immediately
-# and stop loading additional scripts
 case $- in
     *i*) ;;
       *) return;;
 esac
+
+# True only when attached to a real terminal AND not running a `-c` one-liner (like Zed's env scrape)
+IS_HUMAN_TTY=0
+if [[ -t 1 && -z "$BASH_EXECUTION_STRING" ]]; then
+    IS_HUMAN_TTY=1
+fi
 
 # XDG (Just in case they're not set already)
 export XDG_CONFIG_HOME=${XDG_CONFIG_HOME:=$HOME/.config}
@@ -35,44 +40,45 @@ shopt -s globstar
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-# Enable Tab completions, if available
-if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    . /usr/share/bash-completion/bash_completion
-  elif [ -f /etc/bash_completion ]; then
-    . /etc/bash_completion
-  fi
-fi
-
 # Load homebrew env if installed
 if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
-# Source custom bash configuration scripts if they exist
-if [ -d "$XDG_CONFIG_HOME/bash" ]; then
-    for script in "$XDG_CONFIG_HOME/bash"/*; do
-        [ -f "$script" ] || continue
-        [ "$script" = "$interactive_fish_script" ] && continue
-        source "$script"
-    done
-  unset script
-  unset interactive_fish_script
-fi
-
-#Initialize these staple tools - if they are found
-if command -v fzf >/dev/null 2>&1; then
-    eval "$(fzf --bash)"
-fi
-
-if command -v mcfly >/dev/null 2>&1; then
-    eval "$(mcfly init bash)"
-fi
-
+# Running outside IS_HUMAN_TTY because 'direnv' exports project-specific .envrc variables
+# needed by editors, language servers, and tasks during `bash -l -i -c 'env -0'` scrapes.
 if command -v direnv >/dev/null 2>&1; then
     eval "$(direnv hook bash)"
 fi
 
-if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+# Only run in a real human terminal session
+if (( IS_HUMAN_TTY )); then
+
+    # # Enable Tab completions, if available
+    if ! shopt -oq posix; then
+        if [ -f /usr/share/bash-completion/bash_completion ]; then
+            . /usr/share/bash-completion/bash_completion
+        elif [ -f /etc/bash_completion ]; then
+            . /etc/bash_completion
+        fi
+    fi
+
+    command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
+    command -v mcfly >/dev/null 2>&1 && eval "$(mcfly init bash)"
+    command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
 fi
+
+# Source custom bash configuration scripts if they exist
+# Not performing human check here, just in case other scripts expose any ENVs
+# Scripts can do their own checks
+if [ -d "$XDG_CONFIG_HOME/bash" ]; then
+    for script in "$XDG_CONFIG_HOME/bash"/*; do
+        [ -f "$script" ] || continue # Skipping subdirectories or broken symlinks
+        [ "$script" = "$interactive_fish_script" ] && continue # Skip because Bash is loading
+        source "$script"
+    done
+    unset script
+fi
+
+unset interactive_fish_script
+unset IS_HUMAN_TTY
