@@ -166,3 +166,7 @@ function default_terminal_colors
     echo -ns (set_color brred) ' ██    ██' (set_color brgreen) ' ██████  ' (set_color bryellow) ' ████████' (set_color brblue) ' ██████  ' (set_color brmagenta) ' ████████' (set_color brcyan) ' ██      ' \n
     echo -ns (set_color normal)
 end
+
+function _on_host_banner_change --on-variable HOST_BANNER
+    status is-interactive; and terminal_colors
+end
