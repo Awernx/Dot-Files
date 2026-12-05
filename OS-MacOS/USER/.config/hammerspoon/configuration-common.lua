@@ -370,9 +370,25 @@ local workspaceItemLoader = function(chooser)
     end
 end
 
+-- Prepend Homebrew and Nix bin directories to macOS's minimal GUI PATH so
+-- binaries like `direnv` and `nix` can be located without global launchctl edits.
+local toolsPath = table.concat({
+    "/opt/homebrew/bin",
+    "/nix/var/nix/profiles/default/bin",
+    os.getenv("HOME") .. "/.nix-profile/bin",
+    os.getenv("PATH"),
+}, ":")
+
 local vsWorkspaceLauncher = function(choice)
     if not choice then return end
-    hs.execute('/Applications/Zed.app/Contents/MacOS/cli --classic ' .. choice.subText)
+
+    -- Load the project's direnv environment before launching Zed so LSPs find Nix tools.
+    -- Uses hs.task.new to run asynchronously without freezing Hammerspoon while flakes evaluate.
+    hs.task.new("/usr/bin/env", nil, {
+        "PATH=" .. toolsPath,
+        "direnv", "exec", choice.subText,
+        "/Applications/Zed.app/Contents/MacOS/cli", "--classic", choice.subText
+    }):start()
 end
 
 local vscodeImage = hs.image.imageFromURL(

@@ -86,76 +86,165 @@ function sshf --description 'SSH hosts fzf-picker'
         return 1
     end
 
-    set --local config_files "$ssh_config"
-    for inc in (awk '/^[[:space:]]*Include[[:space:]]+/ {for (i=2; i<=NF; i++) print $i}' "$ssh_config")
-        set --local expanded (string replace -r '^~' "$HOME" -- "$inc")
-        for f in $expanded
-            test -f "$f"; and set --append config_files "$f"
-        end
-    end
-
+    # Parse ~/.ssh/config and included files in a single awk pass (no ssh -G forks)
     set --local selection (
-        awk -v home="$HOME" '
-            function clean(s) {
-                gsub(/\r/, "", s)
-                sub(/^[ \t]+/, "", s)
-                sub(/[ \t]+$/, "", s)
-                return s
+        awk -v home="$HOME" -v default_user="$USER" '
+            function norm_path(p) {
+                if (p ~ /^~\//) return home substr(p, 2)
+                if (p == "~")   return home
+                if (p !~ /^\//) return home "/.ssh/" p
+                return p
+            }
+
+            function contract_home(p) {
+                if (home != "" && index(p, home "/") == 1) {
+                    return "~" substr(p, length(home) + 1)
+                }
+                return p
             }
 
             function ok_host(s) {
-                return (s !~ /[\*\?]/) && (s !~ /^!/) && (s ~ /^[A-Za-z0-9._-]+$/)
+                return (s !~ /[\*\?]/) && (s !~ /^!/) && (s ~ /^[A-Za-z0-9._-]+$/) && (tolower(s) !~ /^github/)
             }
 
-            function collect_host(h, cmd, line, hn, u, p, k, f) {
-                if (tolower(h) ~ /^github/) return
-                if (!ok_host(h)) return
-                if (h in seen) return
-                seen[h] = 1
+            # Apply SSH config rule: first occurrence of an option wins per host
+            function apply_kv(h, k, v) {
+                if (k == "hostname" && !(h in host_hn))           host_hn[h] = v
+                else if (k == "user" && !(h in host_u))           host_u[h]  = v
+                else if (k == "port" && !(h in host_p))           host_p[h]  = v
+                else if (k == "identityfile" && !(h in host_k))   host_k[h]  = contract_home(v)
+            }
 
-                hn = ""; u = ""; p = "22"; k = ""
-                cmd = "ssh -G " h " 2>/dev/null"
-                while ((cmd | getline line) > 0) {
-                    split(line, f, /[ \t]+/)
-                    if (f[1] == "hostname")          hn = f[2]
-                    else if (f[1] == "user")         u  = f[2]
-                    else if (f[1] == "port")         p  = f[2]
-                    else if (f[1] == "identityfile" && k == "") k = f[2]
+            # Expand wildcard patterns (e.g., Host *.prod or Host *) into awk regex
+            function glob_to_regex(pat,    i, c, out, bs) {
+                bs = sprintf("%c", 92)
+                out = "^"
+                for (i = 1; i <= length(pat); i++) {
+                    c = substr(pat, i, 1)
+                    if (c == "*")      out = out ".*"
+                    else if (c == "?") out = out "."
+                    else if (c ~ /[.^$[\]()|+{}]/) out = out bs c
+                    else               out = out c
                 }
-                close(cmd)
+                return out "$"
+            }
 
-                if (p != "" && p != "22") hn = hn ":" p
-
-                if (home != "" && index(k, home) == 1) {
-                    k = "~" substr(k, length(home) + 1)
+            function matches_block(h,    p, matched) {
+                matched = 0
+                for (p = 1; p <= cur_pat_count; p++) {
+                    if (cur_neg[p]) {
+                        if (h ~ cur_re[p]) return 0
+                    } else if (h ~ cur_re[p]) {
+                        matched = 1
+                    }
                 }
+                return matched
+            }
 
-                row_count++
-                col_h[row_count]  = h
-                col_hn[row_count] = hn
-                col_u[row_count]  = u
-                col_k[row_count]  = k
+            function parse_file(file,    line, key, val, n, tokens, i, pat, h, idx, cmd, inc_file) {
+                if (file in parsed_files) return
+                parsed_files[file] = 1
 
-                if (length(h)  > w_h)  w_h  = length(h)
-                if (length(hn) > w_hn) w_hn = length(hn)
-                if (length(u)  > w_u)  w_u  = length(u)
+                while ((getline line < file) > 0) {
+                    sub(/\r$/, "", line)
+                    sub(/^[ \t]+/, "", line)
+                    if (line == "" || line ~ /^#/) continue
+
+                    # Strip inline comments outside of quotes
+                    if (line !~ /"/) sub(/[ \t]+#.*$/, "", line)
+                    sub(/[ \t]+$/, "", line)
+
+                    # Split key and value (supports both "Key Value" and "Key=Value")
+                    if (match(line, /^[A-Za-z]+[ \t]*=?[ \t]*/)) {
+                        key = tolower(substr(line, 1, RLENGTH))
+                        gsub(/[ \t=]+/, "", key)
+                        val = substr(line, RLENGTH + 1)
+                    } else {
+                        continue
+                    }
+
+                    if (key == "include") {
+                        n = split(val, tokens, /[ \t]+/)
+                        for (i = 1; i <= n; i++) {
+                            gsub(/^"|"$/, "", tokens[i])
+                            cmd = "ls -1 " norm_path(tokens[i]) " 2>/dev/null"
+                            while ((cmd | getline inc_file) > 0) {
+                                parse_file(inc_file)
+                            }
+                            close(cmd)
+                        }
+                    } else if (key == "host") {
+                        in_match = 0
+                        cur_pat_count = 0
+                        delete cur_re
+                        delete cur_neg
+
+                        n = split(val, tokens, /[ \t]+/)
+                        for (i = 1; i <= n; i++) {
+                            pat = tokens[i]
+                            gsub(/^"|"$/, "", pat)
+                            if (pat == "") continue
+
+                            cur_pat_count++
+                            if (substr(pat, 1, 1) == "!") {
+                                cur_neg[cur_pat_count] = 1
+                                pat = substr(pat, 2)
+                            } else {
+                                cur_neg[cur_pat_count] = 0
+                            }
+                            cur_re[cur_pat_count] = glob_to_regex(pat)
+
+                            if (ok_host(pat) && !(pat in seen)) {
+                                seen[pat] = 1
+                                hosts[++host_count] = pat
+                            }
+                        }
+                    } else if (key == "match") {
+                        # Skip Match blocks since static parsing cannot evaluate dynamic conditions
+                        in_match = 1
+                        cur_pat_count = 0
+                    } else if (!in_match && cur_pat_count > 0) {
+                        gsub(/^"|"$/, "", val)
+                        for (idx = 1; idx <= host_count; idx++) {
+                            h = hosts[idx]
+                            if (matches_block(h)) {
+                                apply_kv(h, key, val)
+                            }
+                        }
+                    }
+                }
+                close(file)
             }
 
             BEGIN {
+                host_count = 0
+                in_match = 0
+                cur_pat_count = 0
+
+                parse_file(home "/.ssh/config")
+                if (host_count == 0) exit
+
                 w_h  = length("HOST")
                 w_hn = length("HOSTNAME")
                 w_u  = length("USER")
-                row_count = 0
-            }
 
-            /^[[:space:]]*Host[[:space:]]+/ && $1 == "Host" {
-                for (i = 2; i <= NF; i++) {
-                    collect_host(clean($i))
+                for (i = 1; i <= host_count; i++) {
+                    h  = hosts[i]
+                    hn = (h in host_hn) ? host_hn[h] : h
+                    u  = (h in host_u)  ? host_u[h]  : default_user
+                    p  = (h in host_p)  ? host_p[h]  : "22"
+                    k  = (h in host_k)  ? host_k[h]  : ""
+
+                    if (p != "" && p != "22") hn = hn ":" p
+
+                    row_hn[i] = hn
+                    row_u[i]  = u
+                    row_k[i]  = k
+
+                    if (length(h)  > w_h)  w_h  = length(h)
+                    if (length(hn) > w_hn) w_hn = length(hn)
+                    if (length(u)  > w_u)  w_u  = length(u)
                 }
-            }
-
-            END {
-                if (row_count == 0) exit
 
                 c_reset = sprintf("%c[0m", 27)
                 c_host  = sprintf("%c[1;32m", 27)
@@ -168,23 +257,23 @@ function sshf --description 'SSH hosts fzf-picker'
                     w_u, "USER", sep,
                     "IDENTITY_FILE"
 
-                for (i = 1; i <= row_count; i++) {
+                for (i = 1; i <= host_count; i++) {
+                    h = hosts[i]
                     printf "%s%-*s%s%s%-*s%s%-*s%s%s\n",
-                        c_host, w_h, col_h[i], c_reset, sep,
-                        w_hn, col_hn[i], sep,
-                        w_u, col_u[i], sep,
-                        col_k[i]
+                        c_host, w_h, h, c_reset, sep,
+                        w_hn, row_hn[i], sep,
+                        w_u, row_u[i], sep,
+                        row_k[i]
                 }
             }
-        ' $config_files |
+        ' |
         fzf $fzf_window_options \
             --ansi --exact --header-lines=1 \
             --prompt='SSH ➤ '
     )
 
     if test -n "$selection"
-        set --local clean_line (string replace -ra '\e\[[0-9;]*[a-zA-Z]' '' -- "$selection")
-        set --local host (string split -m 1 ' ' -- "$clean_line")[1]
+        set --local host (string split -m 1 ' ' -- "$selection")[1]
         printf "\n"
         command ssh "$host"
         stty sane 2>/dev/null
