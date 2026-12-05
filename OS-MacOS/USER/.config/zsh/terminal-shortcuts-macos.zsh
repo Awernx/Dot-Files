@@ -28,12 +28,16 @@ terminal_colors() {
 }
 
 terminal_colors
-PROMPT='$GREETING'
 
-setopt prompt_subst
-function precmd() {
+autoload -Uz add-zsh-hook
+
+set_prompt() {
     GREETING=$'\n%B%F{#c678dd}%L%f%b┊%B%F{#e5c07b}🆉  %F{#5c6370}%/%f %B%F{#ffffff}➤ %f%b'
 }
+
+PROMPT='$GREETING'
+setopt prompt_subst
+add-zsh-hook precmd set_prompt
 
 cls() {
     clear
