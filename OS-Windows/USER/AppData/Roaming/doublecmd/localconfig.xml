@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <doublecmd>
   <DirectoryHotList>
-    <HotDir Name="Desktop" Path="C:\Users\chand\Desktop"/>
-    <HotDir Name="Downloads" Path="C:\Users\chand\Downloads"/>
-    <HotDir Name="Startup" Path="C:\Users\chand\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"/>
-    <HotDir Name="Windows Start Menu" Path="C:\Users\chand\AppData\Roaming\Microsoft\Windows\Start Menu\Programs"/>
+    <HotDir Name="Desktop" Path="%$DESKTOP%"/>
+    <HotDir Name="Downloads" Path="%$Downloads%"/>
+    <HotDir Name="Workspace" Path="%$PROFILE%\Workspace"/>
     <HotDir Name="-" Path=""/>
-    <HotDir Name="Workspace" Path="C:\Users\chand\Workspace"/>
-    <HotDir Name="AppData Local" Path="C:\Users\chand\AppData\Local"/>
-    <HotDir Name="AppData Roaming" Path="C:\Users\chand\AppData\Roaming"/>
+    <HotDir Name="Dot-Files" Path="%$PROFILE%\Workspace\Dot-Files"/>
+    <HotDir Name="PowerShell Scripts" Path="%$PERSONAL%\PowerShell"/>
     <HotDir Name="-" Path=""/>
-    <HotDir Name="MEGA" Path="C:\Users\chand\Documents\MEGA"/>
+    <HotDir Name="MEGA" Path="%$PERSONAL%\MEGA"/>
     <HotDir Name="BK1 - E:" Path="E:\"/>
+    <HotDir Name="-" Path=""/>
+    <HotDir Name="AppData Roaming" Path="%$APPDATA%"/>
+    <HotDir Name="AppData Local" Path="%$LOCAL_APPDATA%"/>
+    <HotDir Name="Startup" Path="%$STARTUP%"/>
   </DirectoryHotList>
 </doublecmd>
