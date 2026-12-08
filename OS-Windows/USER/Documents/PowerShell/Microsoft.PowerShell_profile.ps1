@@ -12,6 +12,7 @@ $script:Ansi = @{
     Reset     = "$e[0m"
     Bold      = "$e[1m"
     Dim       = "$e[2m"
+    BrRed     = "$e[91m"
     BrYellow  = "$e[93m"
     BrPurple  = "$e[95m"
     BldPurple = "$e[1;95m"
@@ -37,8 +38,8 @@ if (Get-Module -Name PSReadLine) {
 # 3. CUSTOM PROMPT
 # ==============================================================================
 function prompt {
-    # Pre-evaluated Unicode bolt (⚡) avoids casting overhead on every prompt render
-    Write-Host "`n⚡ $($ExecutionContext.SessionState.Path.CurrentLocation) ❯" -NoNewline
+    $err = if (-not $?) { " $($script:Ansi.BrRed)[$(if ($LASTEXITCODE) { $LASTEXITCODE } else { 1 })]$($script:Ansi.Reset)" }
+    Write-Host "`n⚡ $($ExecutionContext.SessionState.Path.CurrentLocation)$err ❯" -NoNewline
     return " "
 }
 
