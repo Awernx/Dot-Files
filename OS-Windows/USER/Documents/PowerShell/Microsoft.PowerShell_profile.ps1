@@ -22,15 +22,14 @@ $script:Ansi = @{
 # ==============================================================================
 # 2. SHELL & PSREADLINE ENHANCEMENTS
 # ==============================================================================
-# PSReadLine is pre-loaded in interactive sessions; check module presence without slow disk scans
 if (Get-Module -Name PSReadLine) {
     # Use Bash/Emacs-style Ctrl+A (start), Ctrl+E (end), Ctrl+R (history search)
     Set-PSReadLineOption -EditMode Emacs
 
     # Predictive IntelliSense requires PSReadLine 2.1+ (prevents errors on older Windows PowerShell 5.1)
     if ((Get-Module PSReadLine).Version -ge [version]'2.1.0') {
-        Set-PSReadLineOption -PredictionSource History
-        Set-PSReadLineOption -PredictionViewStyle InlineView
+        Set-PSReadLineOption -PredictionSource HistoryAndPlugin
+        Set-PSReadLineOption -PredictionViewStyle ListView
     }
 }
 

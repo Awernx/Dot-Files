@@ -55,14 +55,14 @@ param(
 $ErrorActionPreference = "Stop"
 
 $UserTarget    = if ($env:USER_TARGET)
-{ $env:USER_TARGET 
+{ $env:USER_TARGET
 } else
-{ $env:USERPROFILE 
+{ $env:USERPROFILE
 }
 $RootTarget    = if ($env:ROOT_TARGET)
-{ $env:ROOT_TARGET 
+{ $env:ROOT_TARGET
 } else
-{ "C:\" 
+{ "C:\"
 }
 $GlobalIgnores = @(".DS_Store", ".stow-local-ignore", "Thumbs.db", "desktop.ini")
 
@@ -74,7 +74,7 @@ function Split-RuleTokens
 {
     param([string]$Raw)
     if ([string]::IsNullOrWhiteSpace($Raw))
-    { return @() 
+    { return @()
     }
     # Split on unescaped whitespace, then unescape `\ ` into literal spaces
     $tokens = $Raw -split '(?<!\\)\s+' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
@@ -85,7 +85,7 @@ function Normalize-UnixPath
 {
     param([string]$Path)
     if ([string]::IsNullOrEmpty($Path))
-    { return "" 
+    { return ""
     }
     return ($Path -replace '\\', '/').Trim('/')
 }
@@ -121,7 +121,7 @@ function Parse-RuleList
         }
 
         if ([string]::IsNullOrWhiteSpace($srcPart))
-        { continue 
+        { continue
         }
 
         $results += [PSCustomObject]@{
@@ -145,7 +145,7 @@ function Test-PatternMatch
         [string]$Pattern
     )
     if ([string]::IsNullOrWhiteSpace($Pattern))
-    { return $false 
+    { return $false
     }
 
     $fileName = Split-Path -Path $RelUnix -Leaf
@@ -207,7 +207,7 @@ function Test-ShouldDeploy
     )
     $leaf = Split-Path -Path $RelUnix -Leaf
     if ($GlobalIgnores -contains $leaf)
-    { return $false 
+    { return $false
     }
 
     # Exclude always takes precedence
@@ -237,10 +237,10 @@ function Resolve-MappedDestUnix
     foreach ($m in $AllMapRules)
     {
         if ([string]::IsNullOrWhiteSpace($m.Dst))
-        { continue 
+        { continue
         }
         if ($m.Src.StartsWith("re:"))
-        { continue 
+        { continue
         }
 
         if ($RelUnix -eq $m.Src -or $RelUnix.StartsWith("$($m.Src)/"))
@@ -309,7 +309,7 @@ function Remove-EmptyParentDirs
     while (-not [string]::IsNullOrWhiteSpace($curr) -and $curr.TrimEnd('\', '/') -ne $normStop)
     {
         if (-not (Test-Path -LiteralPath $curr))
-        { break 
+        { break
         }
         $children = @(Get-ChildItem -LiteralPath $curr -Force -ErrorAction SilentlyContinue)
         if ($children.Count -eq 0)
@@ -440,7 +440,7 @@ function Sync-Scope
         [string]$JunctionRaw
     )
     if (-not (Test-Path -LiteralPath $SourceDir))
-    { return 
+    { return
     }
 
     $srcRootAbs = (Resolve-Path -LiteralPath $SourceDir).Path
@@ -481,7 +481,7 @@ function Sync-Scope
             }
         }
         if ($insideJunction)
-        { continue 
+        { continue
         }
 
         # Stage 1: Filter
@@ -531,7 +531,7 @@ function Sync-Scope
             }
         }
         if ($insideJunction)
-        { continue 
+        { continue
         }
 
         # Stage 1: Filter
