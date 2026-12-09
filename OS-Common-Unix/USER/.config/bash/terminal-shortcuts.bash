@@ -8,7 +8,7 @@
 [[ -t 1 && -z "$BASH_EXECUTION_STRING" ]] || return
 
 # Color Controls        # Foreground Colors          # Bright Foreground Colors    # Background Colors
-reset=$(tput sgr0)      blackf=$(tput setaf 0)       blackb=$(tput setaf 8)        redbg=$(tput setab 9)
+reset=$(tput sgr0)      blackf=$(tput setaf 0)       blackb=$(tput setaf 8)        redbg=$(tput setab 88)
 bold=$(tput bold)       redf=$(tput setaf 1)         redb=$(tput setaf 9)          purplebg=$(tput setab 5)
 dim=$(tput dim)         greenf=$(tput setaf 2)       greenb=$(tput setaf 10)
                         yellowf=$(tput setaf 3)      yellowb=$(tput setaf 11)
@@ -101,9 +101,9 @@ this() {
 }
 
 terminal_colors() {
-    [[ -n "${LIGHT_PROMPT+x}" ]] && return
+    [[ -n "${LIGHT_PROMPT+x}" && -n "$LIGHT_PROMPT" ]] && return
 
-    if [[ -n "${HOST_BANNER+x}" ]]; then
+    if [[ -n "${HOST_BANNER+x}" && -n "$HOST_BANNER" ]]; then
         if command -v lolcat >/dev/null 2>&1; then
             printf '%s\n' "$HOST_BANNER" | lolcat
         else
@@ -115,27 +115,14 @@ terminal_colors() {
 }
 
 default_terminal_colors() {
-    # Author: GekkoP
     cat << EOF
 
-${redf}█${reset}${redb}█ ${greenf}█${greenb}█ ${yellowf}█${yellowb}█ ${bluef}█${blueb}█ ${purplef}█${purpleb}█ ${cyanf}█${cyanb}█
-${redf}█${reset}${redb}█ ${greenf}█${greenb}█ ${yellowf}█${yellowb}█ ${bluef}█${blueb}█ ${purplef}█${purpleb}█ ${cyanf}█${cyanb}█
-${redf}█${reset}${redb}█ ${greenf}█${greenb}█ ${yellowf}█${yellowb}█ ${bluef}█${blueb}█ ${purplef}█${purpleb}█ ${cyanf}█${cyanb}█
-${redf}█${reset}${redb}█ ${greenf}█${greenb}█ ${yellowf}█${yellowb}█ ${bluef}█${blueb}█ ${purplef}█${purpleb}█ ${cyanf}█${cyanb}█
-${redf}█${reset}${redb}█ ${greenf}█${greenb}█ ${yellowf}█${yellowb}█ ${bluef}█${blueb}█ ${purplef}█${purpleb}█ ${cyanf}█${cyanb}█ ${reset}
+${redf}██${redb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${purplef}██${purpleb}██
+${redb}██${redf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${purpleb}██${purplef}██
+${redf}██${redb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${purplef}██${purpleb}██
+${redb}██${redf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${purpleb}██${purplef}██${reset}
 EOF
 }
-
-# Add shortcut to Yazi - if available
-if type yazi &> /dev/null; then
-    y() {
-    	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-    	yazi "$@" --cwd-file="$tmp"
-    	IFS= read -r -d '' cwd < "$tmp"
-    	[ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
-    	rm -f -- "$tmp"
-    }
-fi
 
 is_ssh_session() {
   local pid=$PPID
@@ -165,7 +152,8 @@ set_prompt() {
     fi
 
     if [[ $EUID -eq 0 ]]; then
-        PROMPT_INDICATOR=" ${bold}${redbg}${white_fg}ROOT${reset}${redb}${reset} "
+        PROMPT_INDICATOR=" ${redbg}${white_fg} ⚡ROOT ${reset}${reset} ➤ "
+
     fi
 
     local prompt="\n"
@@ -187,12 +175,27 @@ set_prompt() {
     PS1="$prompt"
 }
 
+# Track the command about to run so we can detect returning from a nested shell
+_LAST_FG_CMD=""
+_IN_PROMPT_COMMAND=0
+_track_fg_cmd() {
+    [[ $_IN_PROMPT_COMMAND -eq 1 ]] && return
+    _LAST_FG_CMD="$BASH_COMMAND"
+}
+trap '_track_fg_cmd' DEBUG
+
 # Track initial HOST_BANNER state at startup ("<unset>" distinguishes unset from empty "")
 _LAST_HOST_BANNER="${HOST_BANNER-<unset>}"
+_BASH_FIRST_PROMPT=1
 
-# Print banner immediately if it has changed
-_check_host_banner_change() {
+_check_banner_triggers() {
     local current_banner="${HOST_BANNER-<unset>}"
+
+    if [[ $_BASH_FIRST_PROMPT -eq 1 ]]; then
+        _BASH_FIRST_PROMPT=0
+        _LAST_HOST_BANNER="$current_banner"
+        return
+    fi
 
     if [[ "$current_banner" != "$_LAST_HOST_BANNER" ]]; then
         _LAST_HOST_BANNER="$current_banner"
@@ -202,15 +205,34 @@ _check_host_banner_change() {
     fi
 }
 
+# Automatically display Bash's banner when returning from another interactive shell
+for _other_shell in fish zsh sh nu pwsh; do
+    if command -v "$_other_shell" >/dev/null 2>&1; then
+        eval "${_other_shell}() {
+            command ${_other_shell} \"\$@\"
+            local _ret=\$?
+            if [[ -t 1 && -z \"\$BASH_EXECUTION_STRING\" ]]; then
+                terminal_colors
+            fi
+            return \$_ret
+        }"
+    fi
+done
+unset _other_shell
+
+_run_prompt_hooks() {
+    set_prompt
+    _check_banner_triggers
+}
+
 ##  Startup actions
 terminal_colors
 
-# Prepend set_prompt instead of overwriting PROMPT_COMMAND so hooks registered
-# by tools like direnv (_direnv_hook) and zoxide are preserved.
-# Must run first so set_prompt captures the exit code ($?) of your last command
-# before other hooks reset $? to 0.
-if [[ -z "$PROMPT_COMMAND" ]]; then
-    PROMPT_COMMAND="set_prompt;_check_host_banner_change"
-elif [[ "$PROMPT_COMMAND" != *"set_prompt"* ]]; then
-    PROMPT_COMMAND="set_prompt;${PROMPT_COMMAND};_check_host_banner_change"
+# Support both string and array forms of PROMPT_COMMAND
+if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    PROMPT_COMMAND=("_run_prompt_hooks" "${PROMPT_COMMAND[@]}")
+elif [[ -z "$PROMPT_COMMAND" ]]; then
+    PROMPT_COMMAND="_run_prompt_hooks"
+elif [[ "$PROMPT_COMMAND" != *"_run_prompt_hooks"* ]]; then
+    PROMPT_COMMAND="_run_prompt_hooks;${PROMPT_COMMAND}"
 fi

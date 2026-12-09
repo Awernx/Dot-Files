@@ -150,19 +150,33 @@ end
 function terminal_colors
     set -q LIGHT_PROMPT; and return
 
-    set -q HOST_BANNER; and begin
-        type -q lolcat; and echo $HOST_BANNER | lolcat; or echo $HOST_BANNER
-    end; or default_terminal_colors
+    if set -q HOST_BANNER; and test -n "$HOST_BANNER"
+        if type -q lolcat
+            printf '%s\n' $HOST_BANNER | lolcat
+        else
+            printf '%s\n' $HOST_BANNER
+        end
+    else
+        default_terminal_colors
+    end
 end
 
 function default_terminal_colors
     # Inspired by Ivo's ANSI Color script
     echo
-    echo -ns (set_color red)   ' ██████  ' (set_color green)   ' ██████  ' (set_color yellow)   '   ██████' (set_color blue)   ' ██████  ' (set_color magenta)   '   ██████' (set_color cyan)   '   ██████' \n
-    echo -ns (set_color red)   ' ████████' (set_color green)   ' ██    ██' (set_color yellow)   ' ██      ' (set_color blue)   ' ██    ██' (set_color magenta)   ' ██████  ' (set_color cyan)   ' ████████' \n
-    echo -ns (set_color brred) ' ██  ████' (set_color brgreen) ' ██  ████' (set_color bryellow) ' ████    ' (set_color brblue) ' ████  ██' (set_color brmagenta) ' ████    ' (set_color brcyan) ' █████   ' \n
-    echo -ns (set_color brred) ' ██    ██' (set_color brgreen) ' ██████  ' (set_color bryellow) ' ████████' (set_color brblue) ' ██████  ' (set_color brmagenta) ' ████████' (set_color brcyan) ' ██      ' \n
+    echo -ns (set_color red)   ' ██████  ' (set_color yellow)   ' ██████  ' (set_color green)   '   ██████' (set_color cyan)   ' ██████  ' (set_color blue)   '   ██████' (set_color magenta)   '   ██████' \n
+    echo -ns (set_color red)   ' ████████' (set_color yellow)   ' ██    ██' (set_color green)   ' ██      ' (set_color cyan)   ' ██    ██' (set_color blue)   ' ██████  ' (set_color magenta)   ' ████████' \n
+    echo -ns (set_color brred) ' ██  ████' (set_color bryellow) ' ██  ████' (set_color brgreen) ' ████    ' (set_color brcyan) ' ████  ██' (set_color brblue) ' ████    ' (set_color brmagenta) ' █████   ' \n
+    echo -ns (set_color brred) ' ██    ██' (set_color bryellow) ' ██████  ' (set_color brgreen) ' ████████' (set_color brcyan) ' ██████  ' (set_color brblue) ' ████████' (set_color brmagenta) ' ██      ' \n
     echo -ns (set_color normal)
+end
+
+# Re-display Fish's banner only when returning from a DIFFERENT shell
+function _on_subshell_return --on-event fish_postexec
+    set -l cmd (string trim -- $argv[1])
+    if string match -qr '^(env\s+)?(bash|zsh|sh|nu|pwsh)(\s|$)' -- $cmd
+        terminal_colors
+    end
 end
 
 function _on_host_banner_change --on-variable HOST_BANNER
