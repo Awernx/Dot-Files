@@ -415,6 +415,30 @@ function upgrade {
     Write-Host "`n✅ All updates and cleanup complete!" -ForegroundColor Green
 }
 
+function paths {
+    $m = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';'
+    $u = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+    $dim, $red, $yel, $rst = $PSStyle.Dim, $PSStyle.Foreground.BrightRed, $PSStyle.Foreground.Yellow, $PSStyle.Reset
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+
+    $env:PATH -split ';' | Where-Object Trim | ForEach-Object {
+        $dir    = $_.Trim()
+        $exists = Test-Path -LiteralPath $dir
+        $isDup  = -not $seen.Add($dir.TrimEnd('\', '/'))
+        $scope  = switch ($true) {
+            ($m -contains $dir -and $u -contains $dir) { 'Both'; break }
+            ($m -contains $dir)                        { 'Machine'; break }
+            ($u -contains $dir)                        { 'User'; break }
+            default                                    { 'Session' }
+        }
+        [PSCustomObject]@{
+            Scope  = "$dim$scope$rst"
+            Exists = if ($exists) { "$dim$([char]0x2713)$rst" } else { "$red$([char]0x2717)$rst" }
+            Path   = if (-not $exists) { "$red$dir$rst" } elseif ($isDup) { "$yel$dir$rst" } else { $dir }
+        }
+    } | Format-Table -AutoSize 'Scope', @{ Label = 'Exists'; Expression = 'Exists'; Alignment = 'Right' }, 'Path'
+}
+
 function bootstrap {
     $secondsPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
     Set-ItemProperty -Path $secondsPath -Name 'ShowSecondsInSystemClock' -Type DWord -Value 1
@@ -424,13 +448,22 @@ function bootstrap {
         Write-Warning "Zed executable not found at $zedExe. Context menu will still be created."
     }
 
-    foreach ($target in '*', 'Folder') {
+    foreach ($target in '*', 'Folder', 'Directory\Background') {
+        $arg = if ($target -eq 'Directory\Background') { '%V' } else { '%1' }
         $regPath = "HKCU:\Software\Classes\$target\shell\OpenWithZed"
         $null = New-Item -Path "$regPath\command" -Force
         Set-ItemProperty -LiteralPath $regPath -Name 'MUIVerb' -Value 'Open with Zed'
         Set-ItemProperty -LiteralPath $regPath -Name 'Icon' -Value $zedExe
-        Set-ItemProperty -LiteralPath "$regPath\command" -Name '(Default)' -Value "`"$zedExe`" `"%1`""
+        Set-ItemProperty -LiteralPath "$regPath\command" -Name '(Default)' -Value "`"$zedExe`" `"$arg`""
         Remove-ItemProperty -LiteralPath "$regPath\command" -Name 'DelegateExecute' -ErrorAction SilentlyContinue
+    }
+
+    # Add LOCALAPPDATA\Programs to PATH
+    $dir     = Join-Path $env:LOCALAPPDATA 'Programs'
+    $entries = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object Trim)
+    if ($entries.Trim().TrimEnd('\', '/') -inotcontains $dir.TrimEnd('\', '/')) {
+        [Environment]::SetEnvironmentVariable('Path', (($entries + $dir) -join ';'), 'User')
+        $env:PATH += ";$dir"
     }
 
     Write-Host 'Bootstrap settings applied!' -ForegroundColor Green

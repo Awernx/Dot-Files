@@ -125,6 +125,7 @@ elebook.OS-Common-Unix.user.map   		:= .config/zed:.var/app/dev.zed.Zed/config/z
 ergo.packages                     		:= OS-Windows OS-Common-Unix
 ergo.sudo_user.skip               		:= 1
 ergo.user.hardlink 				  		:= AppData/Roaming/Microsoft/Windows/Start\ Menu/Programs/Startup
+ergo.OS-Common-Unix.user.include 		:= .config/zed
 ergo.OS-Common-Unix.user.junction 		:= .config/zed:AppData/Roaming/Zed
 
 # ==============================================================================

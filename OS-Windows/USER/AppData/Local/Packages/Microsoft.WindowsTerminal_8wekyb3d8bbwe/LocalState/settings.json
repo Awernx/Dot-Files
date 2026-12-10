@@ -98,7 +98,7 @@
             },
             {
                 "colorScheme": "matrix",
-                "commandline": "cmd /k \"C:\\Users\\chand\\Documents\\CMD\\windows-terminal-shortcuts.cmd",
+                "commandline": "cmd /k \"%USERPROFILE%\\Documents\\CMD\\windows-terminal-shortcuts.cmd",
                 "elevate": false,
                 "font": {
                     "face": "Consolas",
