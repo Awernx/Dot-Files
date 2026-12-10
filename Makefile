@@ -83,25 +83,18 @@ export IS_WINDOWS USER_TARGET SUDO_USER_TARGET ROOT_TARGET ROOT_GROUP
 # 1. PACKAGES CONFIGURATION
 # ==============================================================================
 
-# --- OS-Common-Unix ---
 OS-Common-Unix.sudo_user.include := .bashrc .config/bash .config/direnv .config/htop .config/vim
 
-# --- OS-Linux ---
 OS-Linux.sudo_user.include       := .config/bash
 
-# --- OS-ElementaryOS ---
 OS-ElementaryOS.root.copy        := etc/sudoers.d/nix-path
 
-# --- OS-MacOS ---
 OS-MacOS.user.exclude            := re:com\.googlecode\.iterm2\.plist
 
-# --- ENV-Mjolnir ---
 ENV-Mjolnir.root.copy            := etc/sudoers.d/nix-path \
                                     etc/chrony/conf.d/99-stratum-1-priority.conf \
                                     etc/chrony/sources.d/99-stratum-1.sources
 
-# --- OS-Windows ---
-# Default mode is to copy files on Windows
 OS-Windows.user.junction         := AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState \
 									 AppData/Roaming/doublecmd \
 									 Documents/PowerShell \
@@ -125,8 +118,9 @@ elebook.OS-Common-Unix.user.map   		:= .config/zed:.var/app/dev.zed.Zed/config/z
 ergo.packages                     		:= OS-Windows OS-Common-Unix
 ergo.sudo_user.skip               		:= 1
 ergo.user.hardlink 				  		:= AppData/Roaming/Microsoft/Windows/Start\ Menu/Programs/Startup
-ergo.OS-Common-Unix.user.include 		:= .config/zed
-ergo.OS-Common-Unix.user.junction 		:= .config/zed:AppData/Roaming/Zed
+ergo.OS-Common-Unix.user.include 		:= .config/zed .config/gwym
+ergo.OS-Common-Unix.user.junction 		:= .config/zed:AppData/Roaming/Zed .config/gwym:Documents/Gwym
+ergo.OS-Windows.user.symlink            := Documents/AutoHotkey/Main.ahk:AppData/Roaming/Microsoft/Windows/Start\ Menu/Programs/Startup/Main.ahk
 
 # ==============================================================================
 # 3. RULE RESOLUTION ENGINE (Merges Package + Machine + Machine.Package Layers)
