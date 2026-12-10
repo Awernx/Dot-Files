@@ -12,10 +12,12 @@
                           `src:dst` inside -*Hardlink, -*Junction, or -*Copy).
       Stage 3 (Strategy): Resolves deployment strategy using longest-path specificity:
                           - `junction`: Links a directory directly via NTFS Junction
-                            and stops recursing into its children.
+                             and stops recursing into its children.
                           - `hardlink`: Creates real directories and links individual
-                            files via NTFS HardLink (recursing into subdirectories so
-                            deeper `copy` or `exclude` rules can override specific files).
+                             files via NTFS HardLink (recursing into subdirectories so
+                             deeper `copy` or `exclude` rules can override specific files).
+                          - `symlink`:  Creates real directories and links individual
+                             files via SymbolicLink (requires Developer Mode or Admin).
                           - `copy`:     Standard file copy (also the fallback default).
 #>
 
@@ -35,6 +37,7 @@ param(
     [string]$UserMap      = "",
     [string]$UserCopy     = "",
     [string]$UserHardlink = "",
+    [string]$UserSymlink  = "",
     [string]$UserJunction = "",
 
     # SUDO_USER Scope (accepted for CLI parity; unused on Windows)
@@ -42,6 +45,7 @@ param(
     [string]$SudoExclude  = "",
     [string]$SudoMap      = "",
     [string]$SudoCopy     = "",
+    [string]$SudoSymlink  = "",
 
     # ROOT Scope
     [string]$RootInclude  = "",
@@ -49,6 +53,7 @@ param(
     [string]$RootMap      = "",
     [string]$RootCopy     = "",
     [string]$RootHardlink = "",
+    [string]$RootSymlink  = "",
     [string]$RootJunction = ""
 )
 
@@ -402,6 +407,10 @@ function Invoke-DeployFile
         {
             New-Item -ItemType HardLink -Path $TargetFileAbs -Target $SourceFileAbs | Out-Null
         }
+    } elseif ($Strategy -eq "symlink")
+    {
+        # Requires Windows Developer Mode or Administrator privileges
+        New-Item -ItemType SymbolicLink -Path $TargetFileAbs -Target $SourceFileAbs | Out-Null
     } else
     {
         Copy-Item -LiteralPath $SourceFileAbs -Destination $TargetFileAbs -Force
@@ -437,11 +446,10 @@ function Sync-Scope
         [string]$MapRaw,
         [string]$CopyRaw,
         [string]$HardlinkRaw,
+        [string]$SymlinkRaw,
         [string]$JunctionRaw
     )
-    if (-not (Test-Path -LiteralPath $SourceDir))
-    { return
-    }
+    if (-not (Test-Path -LiteralPath $SourceDir)) { return }
 
     $srcRootAbs = (Resolve-Path -LiteralPath $SourceDir).Path
 
@@ -450,9 +458,10 @@ function Sync-Scope
     $explicitMaps  = @(Parse-RuleList -Raw $MapRaw)
     $copyRules     = @(Parse-RuleList -Raw $CopyRaw     -Strategy "copy")
     $hardlinkRules = @(Parse-RuleList -Raw $HardlinkRaw -Strategy "hardlink")
+    $symlinkRules  = @(Parse-RuleList -Raw $SymlinkRaw  -Strategy "symlink")
     $junctionRules = @(Parse-RuleList -Raw $JunctionRaw -Strategy "junction")
 
-    $allStrategyRules = @($copyRules + $hardlinkRules + $junctionRules)
+    $allStrategyRules = @($copyRules + $hardlinkRules + $symlinkRules + $junctionRules)
     # Any rule with `:dst` (explicit map or inline strategy remap) participates in path translation
     $allMapRules      = @($explicitMaps + $allStrategyRules | Where-Object { -not [string]::IsNullOrWhiteSpace($_.Dst) })
 
@@ -574,6 +583,7 @@ Sync-Scope `
     -MapRaw      $UserMap `
     -CopyRaw     $UserCopy `
     -HardlinkRaw $UserHardlink `
+    -SymlinkRaw  $UserSymlink `
     -JunctionRaw $UserJunction
 
 # Scope 2: ROOT (<Package>\ROOT -> $RootTarget)
@@ -586,4 +596,5 @@ Sync-Scope `
     -MapRaw      $RootMap `
     -CopyRaw     $RootCopy `
     -HardlinkRaw $RootHardlink `
+    -SymlinkRaw  $RootSymlink `
     -JunctionRaw $RootJunction

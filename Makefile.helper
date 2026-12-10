@@ -48,6 +48,10 @@ ROOT_EXCLUDE=""
 ROOT_MAP=""
 ROOT_COPY=""
 
+USER_SYMLINK=""
+SUDO_SYMLINK=""
+ROOT_SYMLINK=""
+
 while [ $# -gt 0 ]; do
     case "$1" in
         -SkipSudo)     SKIP_SUDO="${2:-0}"; shift 2 ;;
@@ -55,14 +59,17 @@ while [ $# -gt 0 ]; do
         -UserExclude)  USER_EXCLUDE="${2:-}"; shift 2 ;;
         -UserMap)      USER_MAP="${2:-}"; shift 2 ;;
         -UserCopy)     USER_COPY="${2:-}"; shift 2 ;;
+        -UserSymlink)  USER_SYMLINK="${2:-}"; shift 2 ;;
         -SudoInclude)  SUDO_INCLUDE="${2:-}"; shift 2 ;;
         -SudoExclude)  SUDO_EXCLUDE="${2:-}"; shift 2 ;;
         -SudoMap)      SUDO_MAP="${2:-}"; shift 2 ;;
         -SudoCopy)     SUDO_COPY="${2:-}"; shift 2 ;;
+        -SudoSymlink)  SUDO_SYMLINK="${2:-}"; shift 2 ;;
         -RootInclude)  ROOT_INCLUDE="${2:-}"; shift 2 ;;
         -RootExclude)  ROOT_EXCLUDE="${2:-}"; shift 2 ;;
         -RootMap)      ROOT_MAP="${2:-}"; shift 2 ;;
         -RootCopy)     ROOT_COPY="${2:-}"; shift 2 ;;
+        -RootSymlink)  ROOT_SYMLINK="${2:-}"; shift 2 ;;
         # Windows-only flags accepted and ignored cleanly on Unix
         -UserHardlink|-UserJunction|-RootHardlink|-RootJunction) shift 2 ;;
         *) shift 1 ;;
@@ -373,6 +380,7 @@ process_scope() {
     exc_list="$7"
     map_list="$8"
     copy_list="$9"
+    symlink_list="${10:-}"
 
     [ -d "$src_dir" ] || return 0
     [ "$def_mode" = "deny" ] && [ -z "$inc_list" ] && return 0
@@ -380,7 +388,7 @@ process_scope() {
     src_abs_root=$(cd "$src_dir" && pwd)
     norm_target="${target_dir%/}"
     [ -z "$norm_target" ] && norm_target="/"
-    combined_maps="$map_list $copy_list"
+    combined_maps="$map_list $copy_list $symlink_list"
 
     # Fast path: Pure 1:1 Stow when GNU Stow is available, default_mode=allow,
     # no include allowlist, no map rules, and no copy rules.
@@ -489,14 +497,14 @@ echo "${ACTION}: Package '$PKG' (Unix Helper)"
 
 # Scope 1: USER (<PKG>/USER -> $USER_TARGET)
 process_scope "user" "$PKG/USER" "$USER_TARGET" "0" "allow" \
-    "$USER_INCLUDE" "$USER_EXCLUDE" "$USER_MAP" "$USER_COPY"
+    "$USER_INCLUDE" "$USER_EXCLUDE" "$USER_MAP" "$USER_COPY" "$USER_SYMLINK"
 
 # Scope 2: SUDO_USER (<PKG>/USER -> $SUDO_USER_TARGET, default-deny unless included)
 if [ "$SKIP_SUDO" != "1" ] && [ "${IS_WINDOWS:-0}" != "1" ]; then
     process_scope "sudo_user" "$PKG/USER" "$SUDO_USER_TARGET" "1" "deny" \
-        "$SUDO_INCLUDE" "$SUDO_EXCLUDE" "$SUDO_MAP" "$SUDO_COPY"
+        "$SUDO_INCLUDE" "$SUDO_EXCLUDE" "$SUDO_MAP" "$SUDO_COPY" "$SUDO_SYMLINK"
 fi
 
 # Scope 3: ROOT (<PKG>/ROOT -> $ROOT_TARGET)
 process_scope "root" "$PKG/ROOT" "$ROOT_TARGET" "1" "allow" \
-    "$ROOT_INCLUDE" "$ROOT_EXCLUDE" "$ROOT_MAP" "$ROOT_COPY"
+    "$ROOT_INCLUDE" "$ROOT_EXCLUDE" "$ROOT_MAP" "$ROOT_COPY" "$ROOT_SYMLINK"

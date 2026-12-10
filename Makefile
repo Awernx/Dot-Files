@@ -163,18 +163,22 @@ define run_helper
 		-UserMap "$(call resolve_additive,$3,$2,user,map)" \
 		-UserCopy "$(call resolve_additive,$3,$2,user,copy)" \
 		-UserHardlink "$(call resolve_additive,$3,$2,user,hardlink)" \
+		-UserSymlink "$(call resolve_additive,$3,$2,user,symlink)" \
 		-UserJunction "$(call resolve_additive,$3,$2,user,junction)" \
 		-SudoInclude "$(call resolve_include,$3,$2,sudo_user)" \
 		-SudoExclude "$(call resolve_additive,$3,$2,sudo_user,exclude)" \
 		-SudoMap "$(call resolve_additive,$3,$2,sudo_user,map)" \
 		-SudoCopy "$(call resolve_additive,$3,$2,sudo_user,copy)" \
+		-SudoSymlink "$(call resolve_additive,$3,$2,sudo_user,symlink)" \
 		-RootInclude "$(call resolve_include,$3,$2,root)" \
 		-RootExclude "$(call resolve_additive,$3,$2,root,exclude)" \
 		-RootMap "$(call resolve_additive,$3,$2,root,map)" \
 		-RootCopy "$(call resolve_additive,$3,$2,root,copy)" \
 		-RootHardlink "$(call resolve_additive,$3,$2,root,hardlink)" \
+		-RootSymlink "$(call resolve_additive,$3,$2,root,symlink)" \
 		-RootJunction "$(call resolve_additive,$3,$2,root,junction)";
 endef
+
 
 define run_post_hook
 	$(if $($1.post_hook), \
