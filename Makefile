@@ -117,7 +117,6 @@ elebook.OS-Common-Unix.user.map   		:= .config/zed:.var/app/dev.zed.Zed/config/z
 
 ergo.packages                     		:= OS-Windows OS-Common-Unix
 ergo.sudo_user.skip               		:= 1
-ergo.user.hardlink 				  		:= AppData/Roaming/Microsoft/Windows/Start\ Menu/Programs/Startup
 ergo.OS-Common-Unix.user.include 		:= .config/zed .config/gwym
 ergo.OS-Common-Unix.user.junction 		:= .config/zed:AppData/Roaming/Zed .config/gwym:Documents/Gwym
 ergo.OS-Windows.user.symlink            := Documents/AutoHotkey/Main.ahk:AppData/Roaming/Microsoft/Windows/Start\ Menu/Programs/Startup/Main.ahk
@@ -172,7 +171,6 @@ define run_helper
 		-RootSymlink "$(call resolve_additive,$3,$2,root,symlink)" \
 		-RootJunction "$(call resolve_additive,$3,$2,root,junction)";
 endef
-
 
 define run_post_hook
 	$(if $($1.post_hook), \
