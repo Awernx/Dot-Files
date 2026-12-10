@@ -15,7 +15,7 @@ OpenWorkspaceProject() {
     Loop Files, workspace "\*", "D"
         items .= A_LoopFileName "`n"
 
-    res := RunHiddenPipe(Format('"{1}" -i -p "Zed Workspace" --style "{2}\Documents\Gwym\tokyo_night_storm.css"', gwym, user), items, "GwymLauncherWindow")
+    res := RunHiddenPipe(Format('"{1}" -i --audio-warmup-ms 185 -p "Zed Workspace" --style "{2}\Documents\Gwym\tokyo_night_storm.css"', gwym, user), items, "GwymLauncherWindow")
     sel := Trim(res.stdout, "`r`n `t")
     if (res.exitCode != 0 || sel = "" || !DirExist(target := workspace "\" sel))
         return

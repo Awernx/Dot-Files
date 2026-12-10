@@ -14,7 +14,7 @@ OpenWorkspaceRepo() {
         if FileExist(A_LoopFileFullPath "\.git\config")
             items .= A_LoopFileName "`n"
 
-    res := RunHiddenPipe(Format('"{1}" -i -p "GitHub Repo" --style "{2}\Documents\Gwym\github.css"', gwym, user), items, "GwymLauncherWindow")
+    res := RunHiddenPipe(Format('"{1}" -i --audio-warmup-ms 185 -p "GitHub Repo" --style "{2}\Documents\Gwym\github.css"', gwym, user), items, "GwymLauncherWindow")
     sel := Trim(res.stdout, "`r`n `t")
     if (res.exitCode != 0 || sel = "" || !FileExist(gitCfg := workspace "\" sel "\.git\config"))
         return
