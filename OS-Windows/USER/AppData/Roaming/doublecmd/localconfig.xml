@@ -1,18 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <doublecmd>
   <DirectoryHotList>
+    <HotDir Name="Home" Path="%$PROFILE%"/>
     <HotDir Name="Desktop" Path="%$DESKTOP%"/>
     <HotDir Name="Downloads" Path="%$Downloads%"/>
+    <HotDir Name="Documents" Path="%$PERSONAL%"/>
     <HotDir Name="Workspace" Path="%$PROFILE%\Workspace"/>
     <HotDir Name="-" Path=""/>
     <HotDir Name="Dot-Files" Path="%$PROFILE%\Workspace\Dot-Files"/>
     <HotDir Name="PowerShell Scripts" Path="%$PERSONAL%\PowerShell"/>
+    <HotDir Name="AutoHotkey Scripts" Path="%$PROFILE%\Workspace\Dot-Files\OS-Windows\USER\Documents\AutoHotkey"/>
+    <HotDir Name="Gwym Scripts" Path="%$PERSONAL%\Gwym"/>
     <HotDir Name="-" Path=""/>
-    <HotDir Name="MEGA" Path="%$PERSONAL%\MEGA"/>
-    <HotDir Name="BK1 - E:" Path="E:\"/>
+    <HotDir Name="Startup" Path="%$STARTUP%"/>
+    <HotDir Name="Scoop Apps" Path="%$UserProgramFiles%\Scoop\apps"/>
+    <HotDir Name="Local Programs" Path="%$UserProgramFiles%"/>
+    <HotDir Name="-Other App Locations" Path=""/>
+    <HotDir Name="Program Files" Path="%ProgramFiles%"/>
+    <HotDir Name="Program Files (x86)" Path="%ProgramFiles(x86)%"/>
+    <HotDir Name="--" Path=""/>
     <HotDir Name="-" Path=""/>
     <HotDir Name="AppData Roaming" Path="%$APPDATA%"/>
     <HotDir Name="AppData Local" Path="%$LOCAL_APPDATA%"/>
-    <HotDir Name="Startup" Path="%$STARTUP%"/>
+    <HotDir Name="-Other App Data" Path=""/>
+    <HotDir Name="ProgramData" Path="C:\ProgramData"/>
+    <HotDir Name="Scoop Data" Path="%$UserProgramFiles%\Scoop\persist"/>
+    <HotDir Name="Zed Settings" Path="%$APPDATA%\Zed"/>
+    <HotDir Name="Doublecmd Settings" Path="%$APPDATA%\doublecmd"/>
+    <HotDir Name="Terminal Settings" Path="%$LOCAL_APPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState"/>
+    <HotDir Name="--" Path=""/>
+    <HotDir Name="-" Path=""/>
+    <HotDir Name="MEGA" Path="%$PERSONAL%\MEGA"/>
+    <HotDir Name="BK1 - E:" Path="E:\"/>
+    <HotDir Name="SHARED" Path="%$DESKTOP%\Shared"/>
   </DirectoryHotList>
 </doublecmd>
