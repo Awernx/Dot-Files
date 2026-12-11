@@ -131,6 +131,8 @@
         },
     },
     "windows": {
+        "ui_font_size": 15.0,
+        "buffer_font_size": 12,
         "terminal": {
             "shell": {
                 "program": "pwsh.exe -NoLogo",

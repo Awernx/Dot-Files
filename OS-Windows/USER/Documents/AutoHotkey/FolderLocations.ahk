@@ -25,6 +25,7 @@ MegaDirectory := A_MyDocuments . "\MEGA"
 ; -----------------------------------------------------
 ^+e:: OpenFolder(UserHomeDirectory)
 ^+j:: OpenFolder(UserHomeDirectory . "\Downloads")
+^+s:: OpenFolder("E:\")
 ^+w:: OpenFolder(UserHomeDirectory . "\Workspace")
 ^+y:: OpenFolder(A_MyDocuments)
 
