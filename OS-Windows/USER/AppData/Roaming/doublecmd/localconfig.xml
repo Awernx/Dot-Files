@@ -10,7 +10,7 @@
     <HotDir Name="Dot-Files" Path="%$PROFILE%\Workspace\Dot-Files"/>
     <HotDir Name="PowerShell Scripts" Path="%$PERSONAL%\PowerShell"/>
     <HotDir Name="AutoHotkey Scripts" Path="%$PROFILE%\Workspace\Dot-Files\OS-Windows\USER\Documents\AutoHotkey"/>
-    <HotDir Name="Gwym CSS" Path="%$PERSONAL%\Gwym"/>
+    <HotDir Name="Gwym Scripts" Path="%$PERSONAL%\Gwym"/>
     <HotDir Name="-" Path=""/>
     <HotDir Name="Startup" Path="%$STARTUP%"/>
     <HotDir Name="Scoop Apps" Path="%$UserProgramFiles%\Scoop\apps"/>

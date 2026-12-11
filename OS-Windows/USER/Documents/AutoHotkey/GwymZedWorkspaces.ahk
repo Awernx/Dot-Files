@@ -29,5 +29,5 @@ OpenWorkspaceProject() {
         }
     }
 
-    Run(Format('"{1}" "{2}"', zed, target), , "Hide")
+    Run(Format('"{1}" "{2}"', zed, target))
 }
