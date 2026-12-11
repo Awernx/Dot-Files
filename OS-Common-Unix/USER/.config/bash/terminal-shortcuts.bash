@@ -117,10 +117,10 @@ terminal_colors() {
 default_terminal_colors() {
     cat << EOF
 
-${redf}██${redb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${purplef}██${purpleb}██
-${redb}██${redf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${purpleb}██${purplef}██
-${redf}██${redb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${purplef}██${purpleb}██
-${redb}██${redf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${purpleb}██${purplef}██${reset}
+${redf}██${redb}██${redf}██${redb}██${yellowf}██${yellowb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${bluef}██${blueb}██${purplef}██${purpleb}██${purplef}██${purpleb}██
+${redb}██${redf}██${redb}██${redf}██${yellowb}██${yellowf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${blueb}██${bluef}██${purpleb}██${purplef}██${purpleb}██${purplef}██
+${redf}██${redb}██${redf}██${redb}██${yellowf}██${yellowb}██${yellowf}██${yellowb}██${greenf}██${greenb}██${greenf}██${greenb}██${cyanf}██${cyanb}██${cyanf}██${cyanb}██${bluef}██${blueb}██${bluef}██${blueb}██${purplef}██${purpleb}██${purplef}██${purpleb}██
+${redb}██${redf}██${redb}██${redf}██${yellowb}██${yellowf}██${yellowb}██${yellowf}██${greenb}██${greenf}██${greenb}██${greenf}██${cyanb}██${cyanf}██${cyanb}██${cyanf}██${blueb}██${bluef}██${blueb}██${bluef}██${purpleb}██${purplef}██${purpleb}██${purplef}██
 EOF
 }
 

@@ -38,6 +38,10 @@ function eos_apply_settings
     gsettings set io.elementary.terminal.settings foreground 'rgb(235,219,178)'
     gsettings set io.elementary.terminal.settings palette 'rgb(40,40,40):rgb(204,36,29):rgb(152,151,26):rgb(215,153,33):rgb(69,133,136):rgb(177,98,134):rgb(104,157,106):rgb(168,153,132):rgb(146,131,116):rgb(251,73,52):rgb(184,187,38):rgb(250,189,47):rgb(131,165,152):rgb(211,134,155):rgb(142,192,124):rgb(235,219,178)'
 
+    # Remove default screenshot shortcut, and add Gradia to 'Print Screen' key
+    gsettings set io.elementary.desktop.wm.keybindings screenshot '[]'
+    gsettings set io.elementary.settings-daemon.applications application-shortcuts "[(1, 'flatpak run be.alexandervanhee.gradia --screenshot=INTERACTIVE', @a{sv} {}, ['Print'])]"
+
     echo '✅ Settings have been applied'
 end
 
