@@ -71,14 +71,15 @@ function Format-FileEntry {
     $isSoftLink = $linkType -in 'SymbolicLink', 'Junction'
 
     # Format Size / Link Type
-    $size = if ($isHardLink) {
-        "$($c.BrYellow)<HARDLINK>$($c.Reset)"
-    } elseif ($linkType -eq 'Junction') {
-        "$($c.BrYellow)<JUNCTION>$($c.Reset)"
-    } elseif ($linkType -eq 'SymbolicLink') {
-        "$($c.BrYellow)<SYMLINK>$($c.Reset)"
-    } elseif ($Item.PSIsContainer) {
-        '<DIR>'
+    $linkLabel = switch ($linkType) {
+        'HardLink'     { "$($c.BrYellow)<HARDLINK>$($c.Reset)" }
+        'Junction'     { "$($c.BrYellow)<JUNCTION>$($c.Reset)" }
+        'SymbolicLink' { "$($c.BrYellow)<SYMLINK>$($c.Reset)" }
+        default        { '' }
+    }
+
+    $rawSize = if ($Item.PSIsContainer) {
+        if (-not $linkLabel) { '<DIR>' } else { '' }
     } elseif ($Item.Length -ge 1GB) {
         '{0:N1} GB' -f ($Item.Length / 1GB)
     } elseif ($Item.Length -ge 1MB) {
@@ -88,6 +89,8 @@ function Format-FileEntry {
     } else {
         "$($Item.Length) B"
     }
+
+    $size = (@($linkLabel, $rawSize) | Where-Object { $_ }) -join ' '
 
     # Resolve link targets (uses native .Target first, falling back to fsutil for hard links)
     $targets = if ($isHardLink) {
@@ -118,7 +121,7 @@ function Format-FileEntry {
     } elseif ($isHidden) {
         if ($Item.PSIsContainer) { $c.BldPurple } else { $c.BrPurple }
     } elseif ($Item.PSIsContainer) {
-        $c.Bold
+        $c.Dim
     } else {
         ''
     }
@@ -170,7 +173,7 @@ function l {
 
     $items | ForEach-Object {
         Format-FileEntry -Item $_
-    } | Format-Table -AutoSize -HideTableHeaders
+    } | Format-Table -AutoSize -HideTableHeaders -Property Mode, Date, @{ Expression = 'Size'; Alignment = 'Right' }, Name
 }
 
 # Recursive tree directory listing (supports optional target path and max depth)
@@ -220,7 +223,7 @@ function lt {
     }
 
     Get-TreeNodes -CurrentPath $Path -Indent '' -CurrentDepth 1 |
-        Format-Table -AutoSize -HideTableHeaders
+        Format-Table -AutoSize -HideTableHeaders -Property Mode, Date, @{ Expression = 'Size'; Alignment = 'Right' }, Name
 }
 
 # ==============================================================================
