@@ -5,13 +5,13 @@
 # FISH shell customizations
 
 # Don't load this script for non-interactive shells
-status is-interactive; or exit 0
+status is-interactive; or return 0
 
-set --export fish_color_cwd brcyan
-set --export --universal GIT_REPOS       $HOME/Workspace/Dot-Files
-set --export --universal XDG_CONFIG_HOME $HOME/.config
-set --export --universal XDG_DATA_HOME   $HOME/.local/share
-set --export --universal XDG_CACHE_HOME  $HOME/.cache
+set --global fish_color_cwd brcyan
+set --export --global GIT_REPOS       $HOME/Workspace/Dot-Files
+set --export --global XDG_CONFIG_HOME $HOME/.config
+set --export --global XDG_DATA_HOME   $HOME/.local/share
+set --export --global XDG_CACHE_HOME  $HOME/.cache
 
 if not set -q HOST_FULL_NAME
     set --export --global HOST_FULL_NAME (hostname -f 2>/dev/null; or hostname)
@@ -31,10 +31,14 @@ abbr uc    'git reset --soft HEAD~1'
 if type -q eza
     set --local LS_COMMAND eza -almM --classify=always --color-scale=size --group-directories-first --sort=name --time-style=long-iso
     alias l  "$LS_COMMAND"
-    alias ll "$LS_COMMAND -ghU@"
+    alias ll "$LS_COMMAND -ghU"
     alias lt "$LS_COMMAND --tree"
+else if ls --version >/dev/null 2>&1  #• On macOS, BSD ls doesn't support --version and exits with status 1 (false).
+    set --local LS_COMMAND command ls -AgFh --color=always --group-directories-first --time-style=long-iso
+    alias l  "$LS_COMMAND"
+    alias ll "$LS_COMMAND"
 else
-    set --local LS_COMMAND (which ls) -AgFh --color=always --group-directories-first --time-style=long-iso
+    set --local LS_COMMAND command ls -AGFh # because macOS doesn't support --group-directories-first --time-style=long-iso
     alias l  "$LS_COMMAND"
     alias ll "$LS_COMMAND"
 end
@@ -43,7 +47,7 @@ end
 ##  Aliases
 ############################################################################
 alias ls      l
-alias clear   '/usr/bin/clear; commandline -f repaint; terminal_colors'
+alias clear   'command clear; commandline -f repaint; terminal_colors'
 alias ttymode 'set --export --global TTY_MODE 1'
 alias guimode 'set --erase --global TTY_MODE'
 alias root    'sudo -i'
@@ -58,8 +62,8 @@ if type -q bat
     alias cat 'bat --plain --paging=never'
     alias bat 'bat --style=grid,numbers,header-filesize'
 
-    set --export --universal MANROFFOPT "-c"
-    set --export --universal MANPAGER   "sh -c 'col -bx | bat -l man -p'"
+    set --export --global MANROFFOPT "-c"
+    set --export --global MANPAGER   "sh -c 'col -bx | bat -l man -p'"
 
     abbr --add --position anywhere -- -h '-h | bat -plhelp'
     abbr --add --position anywhere -- --help '--help | bat -plhelp'
@@ -69,7 +73,7 @@ if type -q zoxide
     alias cd z
 
     # Bind Ctrl + G to Zoxide Interactive
-    type -q zoxide; and bind \cg 'zi; commandline -f repaint'
+    bind \cg 'zi; commandline -f repaint'
 end
 
 ############################################################################

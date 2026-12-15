@@ -5,7 +5,7 @@
 # Base file for all fzf functions & utilities
 
 # Don't load this script for non-interactive shells
-status is-interactive; or exit 0
+status is-interactive; or return 0
 
 # Miminal style; short window with a border
 # '+' key toggle preview

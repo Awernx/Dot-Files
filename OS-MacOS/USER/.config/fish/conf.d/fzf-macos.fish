@@ -5,7 +5,7 @@
 # FISH shell shortcuts for GIT specific fzf utilities
 
 # Don't load this script for non-interactive shells
-status is-interactive; or exit 0
+status is-interactive; or return 0
 
 # -----------------------------------------------------------------------------------------
 # List of applications, their path and bundle ids

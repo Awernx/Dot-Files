@@ -5,7 +5,7 @@
 # Chander's FISH shell shortcuts for fzf functions & utilities
 
 # Don't load this script for non-interactive shells
-status is-interactive; or exit 0
+status is-interactive; or return 0
 
 # -----------------------------------------------------------------------------------------
 # List systemd processes

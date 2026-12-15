@@ -6,7 +6,7 @@
 
 # Stop loading this script for non-interactive shells
 if not status is-interactive
-    exit 0
+    return 0
 end
 
 if not set -q OS_ICON

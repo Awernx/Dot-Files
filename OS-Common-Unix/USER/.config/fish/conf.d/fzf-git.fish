@@ -5,7 +5,7 @@
 # FISH shell shortcuts for GIT specific fzf utilities
 
 # Don't load this script for non-interactive shells
-status is-interactive; or exit 0
+status is-interactive; or return 0
 
 function require_git_repo --description 'Check if directory is a git repository'
     if not command git rev-parse --is-inside-work-tree >/dev/null 2>&1

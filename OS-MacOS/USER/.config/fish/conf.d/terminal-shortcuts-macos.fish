@@ -6,13 +6,15 @@
 
 # Stop loading this script for non-interactive shells
 if not status is-interactive
-    exit 0
+    return 0
 end
 
 # Initialize homebrew ENV before registering aliases to enable identification of brew-installed binaries
+if status is-login
 set --local homebrew_location '/opt/homebrew/bin/brew'
-if test -f $homebrew_location
-    $homebrew_location shellenv | source
+    if test -f $homebrew_location
+        $homebrew_location shellenv | source
+    end
 end
 
 ## Load these staple tools if they exist
