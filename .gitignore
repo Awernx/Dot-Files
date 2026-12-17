@@ -8,6 +8,9 @@
 *.key
 wg0.conf
 
+# OpenLogi
+config.toml.lock
+
 # Home Manager's related stuff
 **/direnv/lib/
 
