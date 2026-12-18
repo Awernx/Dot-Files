@@ -91,13 +91,24 @@ bind -x '"\C-l": "cls"'
 ##  Functions
 ############################################################################
 this() {
-    printf "        Host: ${bold}$HOSTNAME${reset}\n"
-    printf "          OS: ${bold}$(lsb_release -d | awk -F : '{print $2}' | xargs)${reset}\n"
-    printf "Architecture: ${bold}$(uname -m)${reset}\n"
-    printf "      Kernel: ${bold}$(uname -sr)${reset}\n"
-    printf "       Shell: ${bold}BASH $BASH_VERSION${reset}\n"
-    [ -n "$XDG_SESSION_TYPE" ] && printf "     Session: ${bold}$XDG_SESSION_TYPE${reset}\n"
-    [ -n "$XDG_CURRENT_DESKTOP" ] && printf "     Desktop: ${bold}$XDG_CURRENT_DESKTOP${reset}\n"
+    if [ -z "$OS" ] && [ -r /etc/os-release ]; then
+        local NAME VERSION VERSION_CODENAME
+        . /etc/os-release
+        local words=($VERSION_CODENAME)
+        export OS="🐧 ${NAME:-Unknown} $VERSION"
+        [[ -n "$VERSION_CODENAME" && "${VERSION,,}" != *"${VERSION_CODENAME,,}"* ]] && OS+=" (${words[*]^})"
+    fi
+
+    local ostype _ osrelease
+    read -r ostype _ osrelease _ < /proc/version
+
+    printf "        Host: ${bold}%s${reset}\n" "$HOSTNAME"
+    printf "          OS: ${bold}%s${reset}\n" "${OS:-Unknown}"
+    printf "Architecture: ${bold}%s${reset}\n" "$HOSTTYPE"
+    printf "      Kernel: ${bold}%s %s${reset}\n" "$ostype" "$osrelease"
+    printf "       Shell: ${bold}BASH %s${reset}\n" "$BASH_VERSION"
+    [ -n "$XDG_SESSION_TYPE" ] && printf "     Session: ${bold}%s${reset}\n" "$XDG_SESSION_TYPE"
+    [ -n "$XDG_CURRENT_DESKTOP" ] && printf "     Desktop: ${bold}%s${reset}\n" "$XDG_CURRENT_DESKTOP"
 }
 
 terminal_colors() {
