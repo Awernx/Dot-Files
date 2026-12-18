@@ -15,32 +15,6 @@ set --export --global HOST_BANNER "\
 ┻ ┻  ┗━┛  ┗━┛  ┻━┛  ┛┗┛  ┻  ┻┗━
 ──────── ✦  ᛗᛃᛟᛚᚾᛁᚱ  ✦ ────────"
 
-#------------------------------------------------------------------------------------------
-# Abbreviations
-#------------------------------------------------------------------------------------------
-abbr sleep 'systemctl suspend'
-abbr vol   'wpctl get-volume @DEFAULT_AUDIO_SINK@'
-abbr wol   'sudo ethtool eno1 | grep Wake' # Understand output https://askubuntu.com/questions/1267124/wake-on-lan-issues
-
-#------------------------------------------------------------------------------------------
-# Aliases
-#------------------------------------------------------------------------------------------
-alias tinn-vol  'wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.6'
-
-#------------------------------------------------------------------------------------------
-# Functions
-#------------------------------------------------------------------------------------------
-
-function mj-help --description "List all Tinn-related shortcuts"
-    printf '\nMjolnir shorcuts\n'
-    printf '----------------------------------------------------------------\n'
-    printf 'vol          --> Gets current volume level \n'
-    printf 'wol          --> Prints Wake-On-Lan status \n'
-    printf 'sleep        --> Suspends the system \n\n'
-
-    printf 'tinn-vol     --> Sets system volume to max level  \n'
-end
-
 function ntp --description 'Display active chrony NTP sources and clock offset'
     begin
         chronyc sources

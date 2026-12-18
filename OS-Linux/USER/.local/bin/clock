@@ -1,0 +1,117 @@
+#!/bin/sh
+# Displays current NTP synchronization status, active time server, clock offset,
+# and last sync timestamp in local time (supports chronyd with systemd-timesyncd fallback).
+
+# Enable ANSI colors only when writing to an interactive terminal and NO_COLOR is unset
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    D='\033[2m' G='\033[1;32m' Y='\033[1;33m' N='\033[0m'
+else
+    D='' G='' Y='' N=''
+fi
+
+# Initialize defaults in case no NTP daemon is active
+sys_time=$(date '+%a %b %d %H:%M:%S %Z')
+status="${D}Unknown${N}"
+daemon="none" offset="N/A" source="N/A" last_sync="N/A"
+
+# 1. Prefer Chrony: fetch tracking and sources in one call (-n avoids blocking on reverse DNS)
+if out=$(chronyc -n -m tracking sources 2>/dev/null); then
+    daemon="chronyd"
+    src_ip=""
+    ref_utc=""
+
+    # Parse output using pure POSIX shell built-ins (no awk/sed/eval overhead)
+    while IFS= read -r line; do
+        case "$line" in
+            "System time"*)
+                # Format: "System time     : 0.000123456 seconds fast of NTP time"
+                val=${line#*: }
+                set -- $val
+                case "$val" in
+                    *slow*) sign="-" ;;
+                    *)      sign="+" ;;
+                esac
+                offset="${sign}${1} ${2}"
+                ;;
+            "Ref time"*)
+                # Format: "Ref time (UTC)  : Fri Dec 18 17:36:35 2026"
+                ref_utc=${line#*: }
+                ;;
+            "Leap status"*)
+                case "${line#*: }" in
+                    "Not synchronised") status="${Y}Not Synchronized${N}" ;;
+                    *)                  status="${G}Synchronized${N}" ;;
+                esac
+                ;;
+            "^* "*)
+                # Active/selected sync source line starts with "^*"
+                set -- $line
+                src_ip=$2
+                break
+                ;;
+        esac
+    done <<EOF
+$out
+EOF
+
+    # Convert chronyc's hardcoded UTC Ref time into the local timezone
+    if [ -n "$ref_utc" ]; then
+        last_sync=$(date -d "$ref_utc UTC" '+%a %b %d %H:%M:%S %Z' 2>/dev/null || printf '%s' "$ref_utc")
+    fi
+
+    # Resolve only the active peer IP with a 200ms cap to prevent cold-cache DNS stalls
+    if [ -n "$src_ip" ]; then
+        if host_line=$(timeout 0.2s getent hosts "$src_ip" 2>/dev/null); then
+            set -- $host_line
+            source=${2:-$src_ip}
+        else
+            source=$src_ip
+        fi
+    fi
+
+# 2. Fallback to systemd-timesyncd if chronyd is unavailable or inactive
+elif out=$(timedatectl timesync-status 2>/dev/null); then
+    daemon="systemd-timesyncd"
+
+    while IFS= read -r line; do
+        case "$line" in
+            *Server:*)
+                # Extract hostname inside parentheses if present (e.g., "1.2.3.4 (https://example.com)")
+                val=${line#*: }
+                case "$val" in
+                    *"("*")")
+                        val=${val#*\(}
+                        source=${val%\)*}
+                        ;;
+                    *)
+                        source=$val
+                        ;;
+                esac
+                ;;
+            *Offset:*)
+                offset=${line#*: }
+                ;;
+        esac
+    done <<EOF
+$out
+EOF
+
+    # Check the runtime state file touched by systemd-timesyncd upon successful sync
+    if [ -e /run/systemd/timesync/synchronized ]; then
+        status="${G}Synchronized${N}"
+        last_sync=$(date -r /run/systemd/timesync/synchronized '+%a %b %d %H:%M:%S %Z' 2>/dev/null)
+    else
+        status="${Y}Not Synchronized${N}"
+        last_sync=$(systemctl show systemd-timesyncd -p ActiveEnterTimestamp --value 2>/dev/null)
+    fi
+    [ -z "$last_sync" ] && last_sync="N/A"
+fi
+
+# 3. Render summary in a single printf call
+printf "\n ${D}%10s:${N} %s\n ${D}%11s:${N} %s\n  ${D}%10s:${N} %b\n  ${D}%10s:${N} %s\n ${D}%11s:${N} %s\n ${D}%11s:${N} %s\n" \
+    "System Time" "$sys_time" \
+    "Offset" "$offset" \
+    "Status" "$status" \
+    "Daemon" "$daemon" \
+    "Source" "$source" \
+    "Last Sync" "$last_sync"

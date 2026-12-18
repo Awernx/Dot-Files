@@ -1,0 +1,106 @@
+#!/bin/sh
+set -eu
+
+# Pre-authenticate sudo once if not root so the loop doesn't prompt repeatedly
+SUDO=""
+if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+    sudo -v 2>/dev/null || true
+    SUDO="sudo"
+fi
+
+# Print header with ANSI formatting (bold title, dim labels, bright values)
+printf '\n\033[1m⚡ Wake-On-LAN\033[0m\n'
+
+found=0
+
+# Loop over network interfaces in /sys/class/net
+for iface_path in /sys/class/net/*; do
+    [ -e "$iface_path" ] || continue
+    iface=${iface_path##*/}
+
+    # Skip virtual interfaces (loopback, bridges, docker, veth) by checking for a physical backing device
+    [ -e "$iface_path/device" ] || continue
+
+    # Distinguish Wi-Fi (has /wireless or /phy80211) from wired Ethernet
+    if [ -d "$iface_path/wireless" ] || [ -d "$iface_path/phy80211" ]; then
+        type="Wi-Fi"
+        command -v iw >/dev/null 2>&1 || continue
+
+        # Resolve the underlying wiphy name (e.g., phy0) required by `iw phy <phy> wowlan show`
+        phy=""
+        if [ -r "$iface_path/phy80211/name" ]; then
+            read -r phy < "$iface_path/phy80211/name"
+        fi
+        [ -n "$phy" ] || continue
+
+        # Query WoWLAN capabilities and active triggers in a single iw call
+        out=$($SUDO iw phy "$phy" wowlan show 2>/dev/null || true)
+        [ -n "$out" ] || continue
+
+        # Parse iw output: check if WoWLAN is supported and extract active wake triggers
+        status=$(printf '%s\n' "$out" | awk '
+            BEGIN { sup=0; enabled=0; modes="" }
+            /WoWLAN is enabled/ { sup=1; enabled=1; next }
+            /WoWLAN is disabled/ { sup=1; enabled=0; next }
+            /Supported wake patterns/ || /Wake up on/ { sup=1 }
+            enabled && /^[[:space:]]*\*/ {
+                sub(/^[[:space:]]*\*[[:space:]]*/, "", $0)
+                modes = (modes == "" ? $0 : modes ", " $0)
+            }
+            END {
+                if (!sup) exit 1
+                if (!enabled) print "Disabled"
+                else if (modes != "") print "Enabled (" modes ")"
+                else print "Enabled"
+            }
+        ') || continue
+    else
+        type="Ethernet"
+        command -v ethtool >/dev/null 2>&1 || continue
+
+        # Query wired WoL flags via ethtool
+        out=$($SUDO ethtool "$iface" 2>/dev/null || true)
+        [ -n "$out" ] || continue
+
+        # Parse "Supports Wake-on:" and active "Wake-on:" flags in a single awk pass
+        status=$(printf '%s\n' "$out" | awk -F': *' '
+            function decode(flags,   res, i, c, label) {
+                res = ""
+                for (i = 1; i <= length(flags); i++) {
+                    c = substr(flags, i, 1)
+                    label = ""
+                    if (c == "p") label = "PHY Activity"
+                    else if (c == "u") label = "Unicast"
+                    else if (c == "m") label = "Multicast"
+                    else if (c == "b") label = "Broadcast"
+                    else if (c == "a") label = "ARP"
+                    else if (c == "g") label = "Magic Packet"
+                    else if (c == "s") label = "SecureOn"
+                    if (label != "") res = (res == "" ? label : res ", " label)
+                }
+                return res
+            }
+            /Supports Wake-on:/ { sup = $2 }
+            /^[[:space:]]*Wake-on:/ { cur = $2 }
+            END {
+                # Skip adapters that do not support any WoL flags (or only "d" for disabled)
+                if (sup == "" || sup ~ /^d+$/) exit 1
+                if (cur == "" || index(cur, "d") > 0) {
+                    print "Disabled"
+                } else {
+                    decoded = decode(cur)
+                    if (decoded != "") print "Enabled (" decoded ")"
+                    else print "Enabled"
+                }
+            }
+        ') || continue
+    fi
+
+    found=1
+    printf '\033[2m Supported on:\033[0m \033[1m%s (%s)\033[0m\n' "$iface" "$type"
+    printf '\033[2m       Status:\033[0m \033[1m%s\033[0m\n\n' "$status"
+done
+
+if [ "$found" -eq 0 ]; then
+    printf '  No Wake-on-LAN capable physical adapters found.\n'
+fi

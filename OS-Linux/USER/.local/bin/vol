@@ -1,0 +1,62 @@
+#!/bin/sh
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    FY='\033[1;93m' N='\033[0m'
+else
+    FY='' N=''
+fi
+
+usage() {
+    printf 'Usage: %s [0-100 | m | mute | u | unmute]\n' "${0##*/}" >&2
+    exit 1
+}
+
+# 1. Validate & apply optional argument
+if [ $# -gt 0 ]; then
+    case "$1" in
+        m|M|[mM][uU][tT][eE])
+            wpctl set-mute @DEFAULT_AUDIO_SINK@ 1 2>/dev/null \
+                || pactl set-sink-mute @DEFAULT_SINK@ 1 2>/dev/null
+            ;;
+        u|U|[uU][nN][mM][uU][tT][eE])
+            wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 2>/dev/null \
+                || pactl set-sink-mute @DEFAULT_SINK@ 0 2>/dev/null
+            ;;
+        ''|*[!0-9]*)
+            usage
+            ;;
+        *)
+            [ "$1" -le 100 ] || usage
+            wpctl set-volume @DEFAULT_AUDIO_SINK@ "${1}%" 2>/dev/null \
+                || pactl set-sink-volume @DEFAULT_SINK@ "${1}%" 2>/dev/null
+            ;;
+    esac
+fi
+
+# 2. Query and print current volume state
+state=""
+
+if out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null); then
+    set -- $out
+    int=${2%.*}
+    frac=${2#*.}
+    frac=${frac#0}
+    vol=$(( int * 100 + ${frac:-0} ))
+    [ -n "$3" ] && state=" (Muted)"
+elif out=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null); then
+    # Extract first percentage from "Volume: front-left: 32768 /  50% / ..."
+    vol=${out#*/}
+    vol=${vol%%%*}
+    set -- $vol
+    vol=$1
+    case "$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null)" in
+        *yes*) state=" (Muted)" ;;
+    esac
+fi
+
+if [ -n "$vol" ]; then
+    printf "Current volume: ${FY}%s%%${N}%s\n" "$vol" "$state"
+else
+    printf 'Current volume: N/A\n'
+    exit 1
+fi

@@ -27,17 +27,12 @@ if not set -q OS; and test -r /etc/os-release
     end
 end
 
+abbr -a --set-cursor purge   'sudo apt purge % --yes'
+abbr -a --set-cursor install 'sudo apt update && sudo apt install % --yes'
 
-## Abbreviations-----------------------
-abbr shutdown 'sudo /sbin/shutdown -h now'
-abbr reboot   'sudo /sbin/reboot'
-abbr install  'apt update && apt --yes install'
-abbr purge    'apt --yes purge'
-
-##  Aliases ---------------------------
-alias apt       'sudo apt'
-alias time_stat 'systemctl status systemd-timesyncd.service'
-alias time_sync 'sudo timedatectl set-ntp off; sudo timedatectl set-ntp on'
+alias sleep     'systemctl suspend'
+alias shutdown  'systemctl poweroff'
+alias reboot    'systemctl reboot'
 
 function clk --description "Live high-precision clock inline"
     while true
@@ -62,7 +57,6 @@ function sw --description "Run nix home-manager switch silently"
 
     home-manager switch $argv >/dev/null
 end
-
 
 function upgrade --description "Upgrade installed package managers"
     if command -sq apt-get
